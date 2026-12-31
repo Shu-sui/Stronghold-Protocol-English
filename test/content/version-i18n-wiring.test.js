@@ -1,6 +1,7 @@
 // Version content sets may ship i18n/<lang>.json; the client must attach them as setContent overlays (M3).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { createDataStore } from '../../public/js/data.js';
 import { contentIndexOf } from '../../server/plugins/identity.js';
 import { buildRecordOverlay, textHash2 } from '../../shared/i18nData.js';
@@ -55,4 +56,22 @@ test('version content set with own English overlay localizes chess names', async
   assert.equal(d.lookup('chess', 'chess_test_a').name, 'Test Operator');
   assert.equal(d.lookup('chess', 'chess_test_a').skill.name, 'Skill');
   assert.equal(d.getRaw('chess').chess_test_a.name, zhName);
+});
+
+test('every season gives each operator its own English name', () => {
+  const root = new URL('../../data/', import.meta.url);
+  const read = (rel) => JSON.parse(fs.readFileSync(new URL(rel, root), 'utf8'));
+  const seasons = ['', ...fs.readdirSync(new URL('versions/', root)).map((v) => `versions/${v}/`)]
+    .filter((dir) => fs.existsSync(new URL(`${dir}i18n/en.json`, root)));
+  assert.ok(seasons.length > 1);
+  for (const dir of seasons) {
+    const { names, files } = read(`${dir}i18n/en.json`);
+    const owner = new Map();
+    for (const [id, { name: zh }] of Object.entries(read(`${dir}chess.json`))) {
+      const en = files.chess[id]?.name ?? zh;
+      assert.equal(en, names[zh] ?? zh, `${dir}${id} ${zh}`);
+      assert.equal(owner.get(en) ?? zh, zh, `${dir}${id}: "${en}" names two operators`);
+      owner.set(en, zh);
+    }
+  }
 });
