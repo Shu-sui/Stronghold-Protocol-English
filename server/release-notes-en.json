@@ -1,0 +1,36 @@
+{
+  "v0.4.2-extended.10": {
+    "title": "2026-12-23 — v0.4.2-extended.10: attack wind-up, enemy mechanics and native HTTPS",
+    "entries": [
+      "Operators and summons now lock on to a target first and hit on the hit frame of the attack animation. Control effects can interrupt the wind-up, and the attack may miss if the target leaves first.",
+      "Added the Flying Toaster's bombs, the Hornist's two-target attack, Bounty Hunter 'Knight''s charge and the Desperate Breadwinner's area damage reduction. Nymph's level 3 'Aspiration' module raises ASPD from 10 stacks.",
+      "The new card brought in by Kazemaru's Paper Substitute is no longer frozen; the other slots stay as they were. The Regulation list of disabled Operators hides those not loaded in this mode.",
+      "Hosts can set up HTTPS/WSS on the game port with SP_TLS_CERT and SP_TLS_KEY. HTTP is still the default, and the host console keeps its own port."
+    ]
+  },
+  "0.4.2": {
+    "title": "0.4.2 — 2026-12-04 (this project)",
+    "entries": [
+      "New version \"Season 3 · Part 2\": Stronghold Protocol: Regulation after the official update of December 2. The previous Regulation is now \"Season 3 · Part 1\" and stays as it was before the update. Season 3 · Part 2 is the default in the lobby and at first start. Following the official data: the six-Operator effects of Siracusa and Kjerag and the Strategies Figurino and Kjera are swapped; new values for Yan, Sargon and Kazimierz; Thorns the Lodestar's departure is available from the start; Ripresa starts with 18 LP; new Operators Mirrorsmith, Jieyun and Swire (replacing Ju and Mr. Nothing); changed Alliances for 20 Operators and traits for 36; the Fixed-Term Passbook; Leader HP and routes, enemy lineups and values, and map weights. Morpheus joins the Custom Squad. It has its own battle music and English text, and the Protocol Database lists \"Adjustment 1.0.1\". The enemy bonus that grows per round is not published officially, so the measurements of Season 3 · Part 1 are used for now.",
+      "Theme voices follow Settings → Audio → Voice Language. Closure has Chinese and Japanese voices; imported theme packs do not need to be imported again. The Ursus Student Self-Governing Group has only Chinese, and the Stronghold Protocol terminal has no theme voice.",
+      "Official effects for the projectile and whirlpool of Clementia's second skill and the flying wheel of Jieyun's second skill.",
+      "Version switches in the lobby and rooms and the version filter in Statistics list Seasons 1, 2 and 3 from top to bottom, Part 1 first.",
+      "'The Followers' and the Opportunist's Dice no longer give commands that can no longer be used, and Quintus can be chosen in the first round. Choosing the same command again restarts its cost and uses.",
+      "Theme extraction opens the same file as resource pack parsing when a logical name has both an original and a hashed name, or two hashes.",
+      "The Regulation loading screen fills screens wider or taller than 16:9 while the picture keeps its proportions. The shop keeps its wide buttons and text after Freeze or Refresh.",
+      "When the server simulates battles, pending LP loss from leaks is sent while both sides are still fighting. Battlefields run by a client still follow the progress it reports.",
+      "In the Rest Phase, clicking the body of the Saltheap Cannon opens its details. If the click also hits an Operator, the Operator comes first.",
+      "Players who leave a match in progress cannot keep taking spectator seats. Sides of water platforms reach the bottom; mounds match the standing height; the arrow keys in the loadout no longer treat a filtered-out selection as the first entry.",
+      "The Custom Squad choice in Regulation preparation starts empty, and only the slots you tick are submitted. A real player who does not confirm in time brings none; AI and autopilot still choose.",
+      "Countdowns in official themes such as Closure no longer cover the command and Strategy icons.",
+      "Free pick cards from merging three Operators and similar rewards are no longer raised or enlarged, and line up with the shop cards.",
+      "If the portrait mask of a shop card fails to load, the whole portrait no longer disappears.",
+      "The drain of Skadi the Corrupting Heart's third skill is counted per cast; ticks missing when the skill ends are added, so without healing it always drains to 0.",
+      "Team Ultimate of Season 3 · Part 2 follows battle records after December 2: Forced March's movement speed and all ASPD bonuses are removed, and the late HP bonus is lower (Round 15: ×15.96 → ×11.19).",
+      "Angelina the Wishbearer's first talent with the Iberian Bone-Spur Knife, and Haruka's second skill with Drainer's Beak / Scythe, no longer trigger each other up to the hook limit. The 'Catapult' and 'Mortar' change to their after-throw pose once the snowball is thrown.",
+      "In Regulation, Pegasian Radiance on an Arcane Operator no longer triggers with Arcane's extra damage for dozens of hits from one attack.",
+      "Local extraction supports the hashed resource pack names of the PC client after the December update, so extracting themes, scenes and effects no longer fails.",
+      "On phones and tablets, Settings, theme choice, effect preview, Protocol Database, Achievements, difficulty choice and the title screen no longer go blank or flicker. The graphics memory was too small because the lobby was still drawn under full-screen layers. It is no longer drawn there, animations pause under half-transparent screens, and tablets need about 1/3 to 1/15 of the previous graphics tiles. Light rays in the Regulation lobby and title screen no longer turn on phones and tablets, and masks are no longer blurred."
+    ]
+  }
+}

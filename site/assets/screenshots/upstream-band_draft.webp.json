@@ -1,0 +1,8 @@
+{
+  "source": "upstream/dev/game-mock.html?shot=1&phase=BAND_DRAFT&render=engine",
+  "sourceSha256": "459db05af93bf466e7ec6b0bd30eb821bed46111dfb2407be64a6e006d4fe131",
+  "sha256": "eac8af609c72cde71647d482a9dc939d458d6b676abbc967b1315be8a08a7406",
+  "capturedOn": "2026-12-12",
+  "kind": "rendered-fixture",
+  "rights": "NOTICE.md"
+}

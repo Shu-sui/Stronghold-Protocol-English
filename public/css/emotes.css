@@ -1,0 +1,316 @@
+/* Emotes (交流) — public/js/ui/emotes.js. Research 09 §4: picture-only bubbles, a 3×2 pager per theme, 1 s cooldown.
+   Sizes follow the official sprites at 1 px = .01rem (1920-wide reference): emoji_btn 151×55, emoji_bkg 313×231,
+   emoji_cell_bkg 85×85, emoji_bubble_bkg 108×97. With the local ui/battle extraction the official sprites are used
+   (inline --ewheel-* / --ebubble-bg); without it CSS draws look-alikes. Loaded after the screen sheets, so these rules
+   also override the v1 emote rules that may still sit in screens/game.css. */
+
+/* ---- picture / fallback glyph ------------------------------------------------------------------------------- */
+.eart { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.eart--glyph {
+  display: grid; place-items: center; border-radius: 22%;
+  background: radial-gradient(circle at 50% 42%, rgba(78, 216, 175, .10), rgba(78, 216, 175, 0) 70%); background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--mint-500) 10%, transparent), color-mix(in srgb, var(--mint-500) 0%, transparent) 70%);
+  color: rgba(195, 203, 199, .55);
+}
+.eart--glyph .icon { width: 58%; height: 58%; }
+.eart--pending { visibility: hidden; }
+
+/* ---- 交流 button -------------------------------------------------------------------------------------------- */
+.ewheel { position: relative; }
+.ewheel__btn {
+  position: relative; display: flex; align-items: center; justify-content: flex-start; gap: .08rem;
+  height: .56rem; min-width: 1.51rem; padding: 0 .2rem 0 .14rem;
+  background: rgba(8, 11, 10, .85); background: color-mix(in srgb, var(--bg-ink) 85%, transparent); border: 1px solid var(--line-2); border-radius: .04rem;
+  color: var(--text-md); font-size: .18rem; font-weight: 700; letter-spacing: .1em; line-height: 1;
+  transition: color var(--t-fast), border-color var(--t-fast), filter var(--t-fast), opacity var(--t-fast);
+}
+.ewheel__btn .icon { width: .3rem; height: .3rem; color: var(--mint-500); }
+.ewheel__btn:hover:not(:disabled), .ewheel__btn.is-on { color: var(--mint-400); border-color: var(--mint-700); }
+.ewheel__btn:disabled { opacity: .5; cursor: not-allowed; }
+/* emoji_btn 151×55: plate x 3–147, y 0–45 (a shadow below); the robot face + '<' chevron span x 22–79. The label gets
+   its own box right of the chevron (x ≥ 57 %), so a font clamped up by a browser minimum font size (CJK Chrome: 12 px)
+   or a small root can never run into the icon; the button never shrinks below 72 px (96 px on touch screens). */
+.ewheel__btn.has-sprite {
+  --ewb-w: max(1.51rem, 32px, calc(72px * var(--sp-ui, 1)));
+  width: var(--ewb-w); height: calc(var(--ewb-w) * 55 / 151); min-width: 0; padding: 0; display: block;
+  background: var(--ewheel-btn) left bottom / 100% 100% no-repeat; border: 0; border-radius: 0; color: #f2f2f2;
+}
+.ewheel__btn.has-sprite .ewheel__label {
+  position: absolute; left: 57%; right: 3%; top: 0; height: 82%;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+  font-size: calc(var(--ewb-w) * 18 / 151); letter-spacing: .06em; line-height: 1;
+}
+.ewheel__btn.has-sprite:hover:not(:disabled), .ewheel__btn.has-sprite.is-on { color: #fff; filter: brightness(1.18); border: 0; }
+.ewheel__btn.has-sprite:disabled { opacity: 1; color: rgba(242, 242, 242, .45); }
+.ewheel__btn.is-cooling { cursor: var(--sp-cursor-default, default); }
+.ewheel__label { white-space: nowrap; }
+
+/* ---- panel: one page per theme ----------------------------------------------------------------------------- */
+/* emoji_bkg is 313×231 with a soft shadow margin; its opaque plate spans x 15–297, y 13–212. The cells, the pager
+   and the CSS fallback plate all use that geometry. The open panel stacks above the team panel's 同盟盟约速查 strip
+   (.team__fly, z-index 6 in the same HUD layer): on a 640×360 phone the strip runs down over the panel's top row and
+   took the taps on its middle emote. */
+.ewheel__panel {
+  position: absolute; left: -.15rem; bottom: calc(100% + .02rem); z-index: 7;
+  width: 3.13rem; height: 2.31rem; padding: 0; box-sizing: border-box;
+  background: none; border: 0; border-radius: 0; box-shadow: none;
+  transform-origin: .45rem 100%;
+  animation: emo-panel-in 160ms var(--ease-out);
+  touch-action: pan-y; user-select: none; -webkit-user-select: none;
+}
+.ewheel__panel::before { /* CSS look-alike of the emoji_bkg plate */
+  content: ''; position: absolute; left: .15rem; top: .13rem; width: 2.82rem; height: 1.99rem; border-radius: .06rem;
+  background: rgba(19, 19, 19, .92); box-shadow: 0 .04rem .16rem rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(255, 255, 255, .07);
+}
+.ewheel__panel.has-sprite { background: var(--ewheel-bg) center / 100% 100% no-repeat; }
+.ewheel__panel.has-sprite::before { content: none; }
+.ewheel__viewport { position: absolute; left: .205rem; top: .19rem; width: 2.71rem; height: 1.78rem; overflow: hidden; touch-action: pan-y; cursor: grab; }
+.ewheel__viewport:active { cursor: grabbing; }
+.ewheel__page {
+  display: grid; grid-template-columns: repeat(3, .85rem); grid-auto-rows: .85rem; gap: .08rem;
+  justify-content: space-between; align-content: start; height: 100%;
+  animation: emo-page-in 180ms var(--ease-out);
+  will-change: transform;
+}
+.ewheel__page.is-from-right { animation-name: emo-page-from-right; }
+.ewheel__page.is-from-left { animation-name: emo-page-from-left; }
+.ewheel__page.is-dragging { animation: none; transition: none; opacity: .92; }
+
+.ewheel__item {
+  position: relative; display: grid; place-items: center; width: .85rem; height: .85rem; padding: .07rem; margin: 0; box-sizing: border-box;
+  background: rgba(255, 255, 255, .16); border: 0; border-radius: .08rem; color: inherit; font-size: 0; flex-direction: initial; gap: 0;
+  transition: background-color var(--t-fast), filter var(--t-fast), transform 90ms var(--ease-out);
+}
+.ewheel__panel.has-cell .ewheel__item { background: var(--ewheel-cell) center / 100% 100% no-repeat; border-radius: 0; }
+.ewheel__item:hover:not(:disabled) { background-color: rgba(255, 255, 255, .26); filter: brightness(1.12); transform: none; border-color: transparent; }
+/* the official cell is a rounded plate with transparent corners: brighten it, never fill its square box */
+.ewheel__panel.has-cell .ewheel__item:hover:not(:disabled) { background-color: transparent; filter: brightness(1.35); }
+.ewheel__item:active:not(:disabled) { transform: scale(.9); }
+.ewheel__item:focus-visible { outline: 2px solid var(--mint-500); outline-offset: 1px; }
+.ewheel__item:disabled { opacity: .45; cursor: var(--sp-cursor-default, default); }
+
+/* pager: ‹ dots › in the strip under the cells */
+.ewheel__dots { position: absolute; left: .15rem; width: 2.82rem; top: 1.99rem; height: .12rem; display: flex; align-items: center; justify-content: center; gap: .1rem; }
+.ewheel__dot {
+  position: relative; width: .11rem; height: .12rem; padding: 0; border: 0; border-radius: .015rem; background: rgba(255, 255, 255, .28);
+  transition: background-color var(--t-fast), transform var(--t-fast);
+}
+.ewheel__dot:hover { background: rgba(255, 255, 255, .55); }
+.ewheel__dot.is-on { background: #fff; transform: scale(1.12); }
+.ewheel__dot::before { content: ''; position: absolute; inset: -.05rem -.05rem; } /* bigger hit area */
+.ewheel__nav {
+  position: absolute; top: 1.94rem; width: .26rem; height: .22rem; display: grid; place-items: center; padding: 0; z-index: 1;
+  background: none; border: 0; color: rgba(255, 255, 255, .6); transition: color var(--t-fast), opacity var(--t-fast);
+}
+.ewheel__nav .icon { width: .18rem; height: .18rem; }
+.ewheel__nav.is-prev { left: .7rem; }
+.ewheel__nav.is-next { right: .7rem; }
+.ewheel__nav:hover:not(:disabled) { color: #fff; }
+.ewheel__nav:disabled { opacity: .18; cursor: var(--sp-cursor-default, default); }
+
+/* ---- bubble beside the sender's avatar (picture only) ------------------------------------------------------ */
+/* emoji_bubble_bkg is 108×97: plate x 22–97, y 8–85, tail tip at x 9, y ≈ 46 (pointing left, toward the avatar). */
+.ebubble {
+  --ebubble-ttl: 3000ms;
+  --ebubble-age: 0ms; /* set inline for a bubble mounted after its emote arrived: resume the timeline, never restart it */
+  position: relative; display: block; box-sizing: border-box; width: 1.08rem; height: .97rem; max-width: none; padding: 0;
+  background: none; border: 0; clip-path: none; color: inherit; font-size: 0; white-space: normal; filter: none;
+  transform-origin: .09rem 47%;
+  animation: emo-bubble-pop 240ms var(--ease-out) calc(0ms - var(--ebubble-age)) both,
+    emo-bubble-out 300ms var(--ease-in-out) calc(var(--ebubble-ttl) - 300ms - var(--ebubble-age)) forwards;
+  pointer-events: none; z-index: 3;
+}
+/* CSS look-alike of emoji_bubble_bkg: dark rounded square + tail */
+.ebubble::before {
+  content: ''; position: absolute; left: .22rem; top: .08rem; width: .76rem; height: .78rem; border-radius: .08rem;
+  background: rgba(24, 24, 24, .86); box-shadow: 0 .02rem .08rem rgba(0, 0, 0, .45);
+}
+.ebubble::after {
+  content: ''; position: absolute; left: .09rem; top: calc(47% - .08rem); width: .14rem; height: .16rem;
+  background: rgba(24, 24, 24, .86); clip-path: polygon(100% 0, 0 50%, 100% 100%);
+}
+.ebubble.has-sprite { background: var(--ebubble-bg) center / 100% 100% no-repeat; }
+.ebubble.has-sprite::before, .ebubble.has-sprite::after { content: none; }
+/* in the team panel the bubble is anchored beside the row (placement: screens/game.css .team__bubble) */
+.ebubble.team__bubble { position: absolute; }
+.ebubble__icon { position: absolute; left: .26rem; top: .12rem; width: .68rem; height: .70rem; display: grid; place-items: center; }
+.ebubble .eart { width: 100%; height: 100%; }
+
+/* Standalone emotes remain available in rooms with text disabled. */
+.ewheel__dialog {
+  position: absolute; left: -.15rem; bottom: calc(100% + .02rem); z-index: 5;
+  width: 3.13rem;
+}
+.ewheel__dialog .ewheel__panel { position: relative; left: auto; bottom: auto; margin: 0 auto; }
+.ewheel__dialog[data-hud-docked] { position: fixed; bottom: auto; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; }
+.ewheel__dialog[data-hud-docked] .ewheel__panel { scale: 1; }
+.ewheel__dialog.has-chat {
+  --ewheel-cell-size: 32px;
+  --echat-control-size: 32px;
+  --echat-input-size: 32px;
+  --echat-padding: 8px;
+  --echat-content-size: calc(2 * var(--ewheel-cell-size) + 36px + 2 * var(--echat-padding));
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; align-items: stretch;
+  width: 288px; max-width: calc(100vw - .4rem - env(safe-area-inset-left) - env(safe-area-inset-right));
+  max-height: calc(100vh - 1.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  max-height: calc(100dvh - 1.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+  border: 1px solid var(--line-2); border-radius: 0; background: var(--bg-1, #101513);
+  border-left: 2px solid var(--mint-600);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+}
+.ewheel__compose { min-width: 0; min-height: 0; overflow: auto; }
+.ewheel__dialog.has-chat .ewheel__compose { height: var(--echat-content-size); max-height: 100%; }
+.echat__tabs {
+  display: flex; gap: 6px; padding: var(--echat-padding);
+  border-bottom: 1px solid var(--line-2);
+}
+.echat__tab {
+  display: flex; align-items: center; justify-content: center;
+  flex: none; box-sizing: border-box; width: var(--echat-control-size); height: var(--echat-control-size); padding: 0; border: 1px solid var(--line-2); border-radius: 0;
+  background: rgba(0, 0, 0, .25); color: var(--text-md); font-size: 12px; line-height: 18px;
+}
+.echat__tab .icon { width: 18px; height: 18px; pointer-events: none; }
+.echat__tab.is-on { background: var(--mint-a10); border-color: var(--mint-600); color: var(--mint-400); }
+.ewheel__dialog.has-chat .ewheel__panel {
+  display: grid; grid-template-columns: 28px 1fr 28px; grid-template-rows: auto 24px; row-gap: 8px;
+  scale: 1; width: 100%; height: auto; padding: var(--echat-padding); background: none;
+}
+.ewheel__dialog.has-chat .ewheel__panel[hidden] { display: none; }
+.ewheel__dialog.has-chat .ewheel__panel::before { content: none; }
+.ewheel__dialog.has-chat .ewheel__viewport { grid-column: 1 / -1; position: relative; left: auto; top: auto; width: 100%; height: auto; min-height: 0; }
+.ewheel__dialog.has-chat .ewheel__page {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, var(--ewheel-cell-size)); grid-auto-rows: var(--ewheel-cell-size);
+  height: auto; gap: 4px;
+}
+.ewheel__dialog.has-chat .ewheel__item {
+  grid-template-rows: minmax(0, 1fr); min-width: 0; min-height: 0;
+  width: 100%; height: var(--ewheel-cell-size); padding: 4px; overflow: hidden;
+}
+.ewheel__dialog.has-chat .ewheel__item .eart { min-width: 0; min-height: 0; max-height: 100%; object-fit: contain; }
+.ewheel__dialog.has-chat .ewheel__compose.is-emotes .ewheel__panel { height: 100%; grid-template-rows: minmax(0, 1fr) 24px; }
+.ewheel__dialog.has-chat .ewheel__compose.is-emotes .ewheel__viewport { height: 100%; }
+.ewheel__dialog.has-chat .ewheel__compose.is-emotes .ewheel__page { height: 100%; grid-template-rows: repeat(2, minmax(0, 1fr)); }
+.ewheel__dialog.has-chat .ewheel__compose.is-emotes .ewheel__item { height: 100%; }
+.ewheel__dialog.has-chat .ewheel__pager { grid-column: 1 / -1; display: flex; align-items: center; gap: 4px; height: 24px; }
+.ewheel__dialog.has-chat .ewheel__count {
+  position: relative; flex: 1; top: auto; bottom: auto; left: auto; right: auto; width: auto; height: 24px;
+  display: flex; align-items: center; justify-content: center;
+  color: #c0d0c7; font-size: 12px; line-height: 1;
+}
+.ewheel__dialog.has-chat .ewheel__nav { position: relative; flex: none; top: auto; bottom: auto; width: 28px; height: 24px; }
+.ewheel__dialog.has-chat .ewheel__nav.is-prev, .ewheel__dialog.has-chat .ewheel__nav.is-next { left: auto; right: auto; }
+.ewheel__dialog.has-chat .ewheel__nav .icon { width: 16px; height: 16px; }
+.ewheel__dialog.has-chat .ewheel__panel .ewheel__nav.is-prev::before,
+.ewheel__dialog.has-chat .ewheel__panel .ewheel__nav.is-next::before { inset: 0; width: auto; height: auto; transform: none; }
+.echat { padding: var(--echat-padding); border-top: 1px solid var(--line-2); font-size: 12px; color: var(--text-hi); }
+.echat__form { display: flex; align-items: center; gap: 6px; }
+.echat__field { position: relative; flex: 1; min-width: 0; }
+.echat__input {
+  display: block; width: 100%; min-width: 0; height: var(--echat-input-size); box-sizing: border-box; padding: 3px 56px 3px 10px;
+  background: rgba(0, 0, 0, .4); border: 1px solid var(--line-2); border-radius: 0; color: var(--text-hi); font: inherit; line-height: 20px;
+  user-select: text; touch-action: auto;
+}
+/* Match the field theme without the global offset outline crowding adjacent controls. */
+.echat__input:focus { border-color: var(--mint-500); box-shadow: inset 0 0 0 1px var(--mint-a35); }
+.echat__input:focus-visible { outline: none; }
+.echat__tab:hover, .echat__send:hover:not(:disabled):not([aria-disabled="true"]) { border-color: var(--mint-400); }
+.echat__tab:focus-visible, .echat__send:focus-visible { outline: 1px solid var(--mint-400); outline-offset: -3px; }
+@media (forced-colors: active) {
+  .echat__input:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
+}
+.echat__count { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; font-variant-numeric: tabular-nums; text-align: right; color: var(--text-lo); font-size: 10px; line-height: 1; }
+.echat__send {
+  flex: none; height: var(--echat-input-size); box-sizing: border-box; padding: 3px 10px; border: 1px solid var(--mint-600); border-radius: 0;
+  background: var(--mint-500); color: var(--text-on-mint); font: inherit; font-size: 12px; font-weight: 700; line-height: 20px; cursor: var(--sp-cursor-pointer, pointer);
+}
+.echat__send:disabled, .echat__send[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+.echat__history-pane {
+  display: flex; flex-direction: column; min-width: 0; min-height: 0;
+  box-sizing: border-box; height: 100%; padding: var(--echat-padding);
+  font-size: 12px; color: var(--text-hi);
+}
+.echat__history {
+  flex: 1; height: 0; min-height: 0; overflow-y: auto;
+  overscroll-behavior: contain; touch-action: pan-y; user-select: text;
+}
+.echat__entry { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.echat__meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 6px; color: var(--text-lo); font-size: 10px; }
+.echat__meta span { min-width: 0; overflow-wrap: anywhere; }
+.echat__meta time { flex: none; }
+.echat__entry.is-self .echat__meta span { color: var(--mint-400); }
+.echat__text { margin-top: 3px; overflow-wrap: anywhere; line-height: 1.5; }
+.echat__empty { padding: 10px 0; color: var(--text-lo); }
+.ebubble.ebubble--chat {
+  width: max-content; max-width: min(3.2rem, 55vw); height: auto; padding: max(.08rem, calc(6px * var(--sp-ui, 1))) max(.12rem, calc(8px * var(--sp-ui, 1)));
+  border-radius: 0; background: var(--bg-1, #101513); border: 1px solid var(--mint-700); color: var(--text-hi);
+  font-size: max(.15rem, 12px); line-height: 1.5; overflow-wrap: anywhere; white-space: normal;
+}
+.ebubble.ebubble--chat::before, .ebubble.ebubble--chat::after { content: none; }
+
+@media (max-width: 600px), (max-width: 1100px) and (any-pointer: coarse), (max-height: 600px) and (any-pointer: coarse) {
+  /* Keep all six emotes in one compact grid on touch screens. */
+  .ewheel__dialog.has-chat { width: 220px; --echat-padding: 4px; --echat-content-size: 100px; }
+  .ewheel__dialog.has-chat .ewheel__panel { row-gap: 4px; }
+  .echat__entry { padding: 3px 0; }
+  .ewheel__dialog.has-chat .ewheel__item { padding: 3px; }
+  .echat__input { font-size: 16px; }
+}
+
+/* Chat is modeless. z-index 54: above the screens and the
+   in-match banners (40), below 干员调配 / 统计数据 / 主题 (.lo / .st / .tscr, 55), the pause and away overlays (65 / 70),
+   modals (80) and the guide (84), which cover it — no :has() (Safari 15 / Firefox ESR 115, test/client-static.test.js). */
+.echat-layer { --ui-unit:1rem; --utility-text:var(--t); position:fixed; inset:0; z-index:54; pointer-events:none; padding:max(8px,var(--sa-t,0px)) max(8px,var(--sa-r,0px)) max(8px,var(--sa-b,0px)) max(8px,var(--sa-l,0px)); }
+.echat-layer .echat-window { position:fixed; inset:auto; left:0; top:0; margin:0; max-width:none; pointer-events:auto; visibility:hidden; }
+/* Screen-local dialogs have their own stacking contexts: keep chat behind their interaction. */
+.echat__drag { align-self:stretch; flex:1; min-width:18px; display:grid; place-items:center; padding:4px; border:0; background:none; color:var(--text-dim); cursor:grab; touch-action:none; user-select:none; }
+.echat__drag svg { display:block; width:16px; height:16px; fill:currentColor; }
+.echat__drag:hover { color:var(--mint-400); }
+.echat-window.is-dragging, .echat-window.is-dragging .echat__drag { cursor:grabbing; }
+.echat__close { flex:none; display:grid; place-items:center; width:var(--echat-control-size); height:var(--echat-control-size); padding:5px; border:1px solid var(--line-2); background:none; color:var(--text-lo); }
+.echat__close .icon { width:18px; height:18px; }
+.echat__close:hover { color:var(--mint-400); border-color:var(--mint-600); }
+.echat__tab.is-unread { position: relative; }
+.echat__tab.is-unread::after {
+  content: ''; position: absolute; top: 2px; right: 2px; width: 7px; height: 7px; background: var(--mint-400);
+}
+.echat-layer .chat__body { visibility: visible; }
+.echat__notice, .echat__error { margin: 0 0 4px; font-size: 11px; overflow-wrap: anywhere; }
+.echat__error, .echat__input[aria-invalid="true"] + .echat__count { color: var(--red-premium); }
+.echat__notice { color: var(--text-md); }
+.echat__entry.chat__message--system { background: var(--mint-a10); padding-inline: 6px; }
+.echat__entry.chat__message--system .echat__meta span { color: var(--mint-400); }
+.echat__input { caret-color: var(--mint-400); }
+.echat__unread { position: absolute; top: -4px; right: -4px; min-width: 16px; padding: 0 3px; background: #83e5bc; color: #080e0c; font: 11px/12px var(--font-num); letter-spacing: normal; }
+/* The sprite label is centred at 41% of the plate. Keep even a wide counter above its text. */
+.ewheel__btn.has-sprite .echat__unread { top: min(-4px, calc(41% - 18px)); }
+.echat__history { scrollbar-color: #638a75 #131918; }
+.ebubble__text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+
+@keyframes emo-panel-in { from { opacity: 0; transform: translateY(.06rem) scale(.96); } }
+@keyframes emo-page-in { from { opacity: 0; } }
+@keyframes emo-page-from-right { from { opacity: .2; transform: translateX(45%); } }
+@keyframes emo-page-from-left { from { opacity: .2; transform: translateX(-45%); } }
+@keyframes emo-bubble-pop { 0% { opacity: 0; scale: .35; } 60% { opacity: 1; scale: 1.1; } 100% { opacity: 1; scale: 1; } }
+@keyframes emo-bubble-out { to { opacity: 0; scale: .92; } }
+
+@media (pointer: coarse) {
+  .ewheel__btn.has-sprite { --ewb-w: max(1.51rem, 32px, calc(96px * var(--sp-ui, 1))); }
+  /* Reserve the full touch target in the dock so the signal tools clear the unread badge. */
+  .ewheel.has-chat { display: flex; align-items: center; min-height: var(--tap-min, 44px); }
+  .ewheel.has-chat .ewheel__btn.has-sprite { margin-block: 4px; }
+  .ewheel.has-chat .ewheel__btn:not(.has-sprite) { min-height: var(--tap-min, 44px); font-size: max(.18rem, 12px); }
+  .ewheel__btn:not(.has-sprite) .echat__unread { top: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ewheel__panel, .ewheel__page, .ewheel__page.is-from-right, .ewheel__page.is-from-left { animation: none; }
+  .ebubble { animation: emo-bubble-out 1ms linear calc(var(--ebubble-ttl) - 1ms - var(--ebubble-age)) forwards; }
+}
+
+.ewheel__count {
+  position: absolute; left: .15rem; width: 2.82rem; top: 1.99rem; height: .12rem;
+  display: flex; align-items: center; justify-content: center;
+  color: rgba(255, 255, 255, .8); font-size: .11rem; line-height: 1; letter-spacing: .02em;
+  font-variant-numeric: tabular-nums; pointer-events: none; user-select: none;
+}

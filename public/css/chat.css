@@ -1,0 +1,33 @@
+/* Room chat inherits the HUD palette, with readable pixel text at every game scale. */
+.chat { --chat-top: max(1.45rem, 64px, env(safe-area-inset-top)); position: fixed; right: max(12px, env(safe-area-inset-right)); top: var(--chat-top); z-index: 65; font: 14px/1.5 var(--font-cjk); color: var(--text-hi); }
+.chat--match { --chat-top: max(1.4rem, 64px, env(safe-area-inset-top)); right: max(2.8rem, 132px, env(safe-area-inset-right)); }
+@media (max-height: 500px) and (orientation: landscape) {
+  /* Leave the strategy grid clear. Dragged positions still override these defaults. */
+  .chat--draft { --chat-top: max(6px, env(safe-area-inset-top)); left: 0; right: 0; width: fit-content; margin-inline: auto; }
+}
+.chat button { min-height: 44px; padding: 8px 12px; border: 1px solid var(--line-2); background: var(--bg-2); color: var(--text-hi); font: inherit; cursor: pointer; }
+.chat button:hover:not(:disabled) { border-color: var(--mint-500); color: var(--mint-400); }
+.chat button:disabled { opacity: .5; cursor: default; }
+.chat button:focus-visible { outline: 2px solid var(--mint-500); outline-offset: 2px; }
+.chat__toggle { display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 24px); box-shadow: 0 3px 12px #0008; }
+.chat .chat__toggle { background: #132b22; border-color: var(--mint-600); color: var(--mint-400); cursor: grab; touch-action: none; user-select: none; }
+.chat--dragging .chat__toggle { cursor: grabbing; }
+.chat__toggle .icon { width: 20px; height: 20px; color: var(--mint-400); }
+.chat__unread { color: var(--mint-400); font-size: 12px; }
+.chat__preview { box-sizing: border-box; position: fixed; width: min(320px, calc(100vw - 24px)); max-height: calc(100dvh - 24px);
+  overflow-y: auto; background: var(--bg-1); border: 1px solid var(--line-2); box-shadow: 0 6px 20px #000b;
+  scrollbar-color: var(--mint-700) var(--bg-1); opacity: 1; transform: translateY(0);
+  animation: chat-preview-in 220ms cubic-bezier(.16, 1, .3, 1); transition: opacity 180ms ease-out, transform 180ms ease-out; }
+.chat__preview--leaving { opacity: 0; transform: translateY(-4px); }
+@keyframes chat-preview-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.chat .chat__preview-open { display: block; width: 100%; padding: 0; border: 0; background: transparent; text-align: left; }
+.chat .chat__preview-open:hover:not(:disabled) { color: var(--text-hi); background: var(--bg-2); }
+.chat__preview-open:focus-visible { outline-offset: -3px; }
+.chat__preview-messages, .chat__preview-message { display: block; }
+.chat__preview-message { padding: 10px 12px; }
+.chat__preview-message + .chat__preview-message { border-top: 1px solid var(--line); }
+.chat__name { display: block; color: var(--mint-400); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat__preview-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3;
+  overflow: hidden; overflow-wrap: anywhere; white-space: pre-wrap; }
+.chat__preview-hint { display: block; padding: 6px 12px; border-top: 1px solid var(--line); color: var(--mint-400); font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .chat__preview { animation: none; transition: none; transform: none; } }

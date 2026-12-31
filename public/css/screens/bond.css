@@ -1,0 +1,397 @@
+/* Shared BondDisc appearance, in-match bond strip and detail card. */
+
+/* Shared bond glyphs and detail chips. */
+.bglyph { display: inline-grid; place-items: center; width: .24rem; height: .24rem; flex: none; }
+.bglyph img { width: 100%; height: 100%; object-fit: contain; filter: brightness(0) invert(.86) sepia(.4) hue-rotate(110deg) saturate(2.5); }
+.bglyph__txt { font-weight: 900; font-size: calc(.15 * var(--t)); color: var(--mint-400); }
+.bglyph--mask {
+  background-color: currentColor;
+  -webkit-mask-size: contain; mask-size: contain;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-position: center; mask-position: center;
+}
+.dbonds { display: flex; flex-wrap: wrap; gap: .08rem; }
+.dbond { display: inline-flex; align-items: center; gap: .05rem; padding: .03rem .1rem .03rem .05rem; font-size: calc(.15 * var(--t)); background: rgba(78, 216, 175, .08); background: color-mix(in srgb, var(--mint-500) 8%, transparent); border: 1px solid var(--mint-800); color: var(--mint-400); }
+/* the unit's bonds in the header's right column, right under name / class (user playtest #2 item 9): icon, name,
+   count / next threshold, tier pips — visible as soon as the card opens */
+.dbonds--top { gap: .05rem; margin-top: .06rem; }
+.dhead__info .dbonds--top .dbond { font-size: calc(.14 * var(--t)); padding: .02rem .07rem .02rem .03rem; }
+.dhead__info .dbond__icon { width: .24rem; height: .24rem; }
+.dbonds--top .dbond { gap: .06rem; padding: .03rem .08rem .03rem .04rem; font: inherit; font-size: calc(.15 * var(--t)); color: var(--text-md);
+  background: rgba(255, 255, 255, .03); border: 1px solid var(--line-2); cursor: var(--sp-cursor-default, default); }
+.dbonds--top button.dbond { cursor: var(--sp-cursor-pointer, pointer); }
+.dbonds--top button.dbond:hover { border-color: var(--mint-500); color: #fff; }
+.dbonds--top .dbond.is-active { color: var(--mint-400); background: rgba(78, 216, 175, .10); background: color-mix(in srgb, var(--mint-500) 10%, transparent); border-color: var(--mint-700); }
+.dbonds--top .dbond.is-core .dbond__name { font-weight: 700; }
+.dbond__icon { width: .26rem; height: .26rem; }
+.dbond:not(.is-active) .dbond__icon img { filter: brightness(0) invert(.6); }
+.dbond__count { font-size: calc(.15 * var(--t)); color: #fff; }
+.dbond__count small { font-size: calc(.11 * var(--t)); color: var(--text-dim); }
+.dbond__count.is-max { color: var(--gold-2); }
+.dbond__tiers { display: inline-flex; gap: 2px; margin-left: .02rem; }
+.dbond__tiers i { width: .05rem; height: .12rem; background: rgba(255, 255, 255, .16); transform: skewX(-18deg); }
+.dbond__tiers i.on { background: var(--mint-400); box-shadow: 0 0 .04rem rgba(78, 216, 175, .80); box-shadow: 0 0 .04rem color-mix(in srgb, var(--mint-500) 80%, transparent); }
+/* a bond the mode never activates (标准: 10 of 23 — gameLogic modeOffBonds) */
+.dbonds--top .dbond.is-off { border-style: dashed; border-color: rgba(255, 255, 255, .16); background: transparent; color: var(--text-dim); }
+.dbond.is-off .dbond__name { text-decoration: line-through; text-decoration-color: rgba(255, 84, 84, .6); }
+.dbond.is-off .dbond__icon img { filter: grayscale(1) brightness(.5); }
+.dbond__off { font-size: calc(.12 * var(--t)); color: var(--text-dim); white-space: nowrap; }
+.dbonds--top .dbond.is-granted { border-style: dashed; }
+.dbond__iso { font-size: calc(.11 * var(--t)); font-weight: 700; color: var(--gold-2); }
+
+/* #746: optional selected-unit bond timers; labels wrap at narrow widths and large text sizes. */
+.dbond-times__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .08rem .2rem; margin: .1rem 0; font-size: calc(.24 * var(--t)); }
+.dbond-times__row > span { min-width: 0; overflow-wrap: anywhere; }
+
+/* ---- bond disc ------------------------------------------------------------------------------------ */
+.bond {
+  --disc: .56rem;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .05rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.bond__disc { position: relative; width: var(--disc); height: var(--disc); display: grid; place-items: center; }
+.bond__ring {
+  position: absolute;
+  inset: calc(var(--disc) * -.1);
+  width: calc(var(--disc) * 1.2);
+  height: calc(var(--disc) * 1.2);
+  overflow: visible;
+}
+.bond__ring circle { fill: none; stroke-width: 5; stroke: rgba(255, 255, 255, .13); transition: stroke var(--t-med); }
+.bond__ring circle.on { stroke: var(--mint-400); filter: drop-shadow(0 0 2px rgba(23, 249, 183, .8)); filter: drop-shadow(0 0 2px color-mix(in srgb, var(--mint-glow) 80%, transparent)); }
+.bond__core {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 30%, #46524d, #1d2421 72%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), inset 0 -3px 6px rgba(0, 0, 0, .5), 0 2px 6px rgba(0, 0, 0, .55);
+  transition: transform var(--t-fast) var(--ease-out), box-shadow var(--t-med), background var(--t-med);
+}
+.bond__icon { width: 66%; height: 66%; object-fit: contain; filter: brightness(0) invert(.82); pointer-events: none; }
+.bond__glyph { font-weight: 900; font-size: calc(var(--disc) * .42); line-height: 1; color: #cfd6d3; }
+.bond.is-active .bond__core {
+  background: radial-gradient(circle at 50% 28%, #b6ffea, var(--mint-500) 52%, #16906e 100%);
+  box-shadow: 0 0 .16rem rgba(23, 249, 183, .5), inset 0 0 0 1px rgba(255, 255, 255, .45), inset 0 -4px 8px rgba(0, 60, 40, .45); box-shadow: 0 0 .16rem color-mix(in srgb, var(--mint-glow) 50%, transparent), inset 0 0 0 1px rgba(255, 255, 255, .45), inset 0 -4px 8px rgba(0, 60, 40, .45);
+}
+.bond.is-active .bond__icon { filter: brightness(0) opacity(.85); }
+.bond.is-active .bond__glyph { color: #06221a; }
+.bond__count {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--disc) * -.1);
+  transform: translateX(-50%);
+  font-family: var(--font-num);
+  font-weight: 700;
+  font-size: calc(var(--disc) * .32);
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 0 3px #000, 0 1px 2px #000, 0 0 6px #000;
+  font-variant-numeric: tabular-nums;
+}
+.bond__name { font-size: calc(var(--disc) * .27); color: var(--text-md); text-shadow: 0 1px 2px #000; white-space: nowrap; }
+.bond.is-active .bond__name { color: var(--text-hi); }
+.bond.is-disabled .bond__ring,
+.bond.is-disabled .bond__core { filter: grayscale(1) brightness(.55); }
+.bond.is-disabled .bond__name { color: var(--text-dim); }
+.bond__ban {
+  position: absolute;
+  top: calc(var(--disc) * -.12);
+  right: calc(var(--disc) * -.12);
+  width: calc(var(--disc) * .36);
+  height: calc(var(--disc) * .36);
+  display: grid;
+  place-items: center;
+  background: #d32a1b;
+  color: #fff;
+  border: 1px solid #ff7a6b;
+  box-shadow: 0 0 4px rgba(0, 0, 0, .6);
+}
+.bond__ban .icon { width: 80%; height: 80%; }
+/* a corner mark in the ✕'s place (BondDisc `tag`): the briefing's official 阵容不完整 fold (ui/outer img_bond_banned,
+   ui/matchInfo.js BondLackTag), ≈ .54 of the ring, centred on the disc box's top-right corner (recording BV13LWM6BEvY
+   0:12); without the art a dark fold with a person glyph */
+.bond__tag {
+  position: absolute; top: calc(var(--disc) * -.27); right: calc(var(--disc) * -.27);
+  width: calc(var(--disc) * .54); height: calc(var(--disc) * .54); pointer-events: none;
+  background: var(--tag) center / 100% 100% no-repeat;
+}
+.bond__tag.is-plain {
+  display: grid; place-items: start end; color: #e3e7e6;
+  background: linear-gradient(225deg, rgba(18, 22, 21, .94) 50%, transparent 50%);
+}
+.bond__tag.is-plain .icon { width: 46%; height: 46%; margin: 6% 6% 0 0; }
+.bond.is-frozen { opacity: .5; }
+.bond.is-clickable { cursor: var(--sp-cursor-pointer, pointer); }
+.bond.is-clickable:hover .bond__core { transform: scale(1.07); }
+.bond--sm { --disc: .42rem; }
+.bond--lg { --disc: .76rem; }
+
+/* Extracted from game.css; original rule order retained. */
+/* Only the bond discs (and the +N chip) take the pointer: the strip's box spans the width under the top bar, where the
+   top board row's units stand (row 12 at 16:9 / 21:9 / 720p / phones, the boss field's row 5 in a boss prep) — it used
+   to swallow the taps and drags on them (review of user playtest #2 item 8: every own unit reachable). */
+.gm__bonds > *, .gm__bonds .bstrip { pointer-events: none; }
+.gm__bonds .bslot, .gm__bonds .bstrip__more { pointer-events: auto; }
+.gm__bond-list { min-width: 0; flex: 1; }
+/* The hidden list leaves no hit area over the board; only this compact tab can reopen it (GitHub #142). */
+/* A bare arrow (the owner's request after 0.2.0: the boxed 「收起」 tab looked heavy): transparent, half-visible until
+   hovered or focused; the 44 × 44 touch target stays (an invisible hit area), the name is the aria-label. */
+.gm__bonds .bonds-toggle { pointer-events: auto; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  min-width: 44px; min-height: 44px; padding: 0; color: var(--text-hi); background: transparent; border: 0; cursor: var(--sp-cursor-pointer, pointer);
+  opacity: .55; transition: opacity var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out); line-height: 1; }
+.bonds-toggle .icon { width: max(.22rem, 18px); height: max(.22rem, 18px); filter: drop-shadow(0 0 2px rgba(0, 0, 0, .85)); }
+.bonds-toggle[aria-expanded="false"] { opacity: .8; }
+.bonds-toggle:hover, .bonds-toggle:focus-visible { opacity: 1; color: var(--mint-500); }
+.bonds-toggle:focus-visible { outline: 2px solid var(--mint-500); outline-offset: -4px; }
+.bstrip { display: flex; align-items: flex-start; gap: .1rem; flex-wrap: nowrap; }
+.bstrip.is-frozen .bslot { opacity: .5; filter: saturate(.4); }
+.bstrip--empty { display: inline-flex; align-items: center; gap: .12rem; padding: .08rem .16rem; font-size: .15rem; color: var(--text-dim); background: rgba(8, 11, 10, .60); background: color-mix(in srgb, var(--bg-ink) 60%, transparent); border: 1px dashed var(--line-2); }
+/* a watched teammate's bonds (DESIGN §20.15): an amber "👁 name" pill in front of the discs, amber rings. Horizontal at
+   every width with a pixel floor (a vertical .12rem name was ~6-8 px per glyph on desktop / tablet, ~5 px on phones
+   where 1rem is clamped at 40 px); centred on the discs, clear of the team panel below */
+.bstrip__owner { align-self: center; flex: none; display: inline-flex; flex-direction: row; align-items: center; gap: max(.04rem, calc(3px * var(--sp-ui, 1)));
+  padding: max(.03rem, calc(2px * var(--sp-ui, 1))) max(.06rem, calc(4px * var(--sp-ui, 1))); border: 1px solid rgba(246, 163, 41, .5); background: rgba(40, 26, 6, .7); }
+.bstrip__owner .micro { color: var(--amber); font-size: max(.15rem, 10px); letter-spacing: .04em; max-width: max(1.3rem, calc(72px * var(--sp-ui, 1)));
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.bstrip__eye { color: var(--amber); font-size: max(.17rem, 11px); flex: none; }
+.bstrip--empty .bstrip__owner .micro { max-width: max(1.6rem, calc(80px * var(--sp-ui, 1))); }
+.bstrip--empty.is-other { border-color: rgba(246, 163, 41, .5); }
+@media (max-width: 767px) {
+  .bstrip__owner .micro { font-size: max(.12rem, 9px); }
+  .bstrip__eye { font-size: max(.15rem, 10px); }}
+.bstrip.is-other .bond__core { box-shadow: 0 0 0 1px rgba(246, 163, 41, .45); }
+.bstrip__more { align-self: center; font-size: .16rem; color: var(--text-lo); padding: .04rem .08rem; border: 1px solid var(--line-2); background: rgba(8, 11, 10, .70); background: color-mix(in srgb, var(--bg-ink) 70%, transparent); }
+.bslot { position: relative; display: flex; flex-direction: column; align-items: center; width: .74rem; padding-top: .18rem; }
+.bslot .bond { --disc: .52rem; }
+.bslot .bond__name { font-size: .14rem; font-weight: 500; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+.bslot__count {
+  position: absolute; top: .14rem; right: .02rem; font-size: .13rem; font-weight: 700; color: var(--text-hi);
+  background: rgba(8, 11, 10, .92); background: color-mix(in srgb, var(--bg-ink) 92%, transparent); border: 1px solid var(--line-2); padding: 0 .04rem; line-height: 1.35;
+}
+.bslot.is-open .bond__core { box-shadow: 0 0 0 2px var(--mint-400), 0 0 .2rem rgba(23, 249, 183, .60); box-shadow: 0 0 0 2px var(--mint-400), 0 0 .2rem color-mix(in srgb, var(--mint-glow) 60%, transparent); }
+/* a bond the mode never activates, with members (the server's `off` entry): the briefing's grey ✕ disc, the chips'
+   struck name, 本局禁用 under it instead of the count */
+.bslot.is-off .bond__name { color: var(--text-dim); text-decoration: line-through; text-decoration-color: rgba(255, 84, 84, .6); }
+.bslot.is-off .bslot__off {
+  position: static; margin-top: .02rem; font-size: .11rem; font-weight: 500; color: var(--text-dim); white-space: nowrap;
+  background: rgba(8, 11, 10, .85); background: color-mix(in srgb, var(--bg-ink) 85%, transparent); border: 1px dashed rgba(255, 255, 255, .25);
+}
+
+/* Stage mark above each bond disc (the official phase level Ⅰ–Ⅲ, centred on the ring's top rim); stack counts stay on the disc. */
+.bslot__stage {
+  position: absolute; top: .06rem; left: 50%; transform: translate(-50%, -50%);
+  display: flex; justify-content: center; height: .24rem; color: #fff; font-size: .18rem;
+  pointer-events: none;
+}
+/* The official bond_level_1–3 (24 × 24 px, the .24rem box): white bars 3 × 12 px, 2 px apart, centred, in a soft dark
+   halo that also darkens the gaps between bars (ui/bondStrip.js BondStage). */
+.bslot__stage-bars { display: flex; align-items: center; justify-content: center; gap: .02rem; width: .24rem; height: .24rem; }
+.bslot__stage-bars i {
+  display: block; flex: none; width: .03rem; height: .12rem; background: #fff;
+  box-shadow: 0 0 0 .01rem rgba(0, 0, 0, .5), 0 0 .025rem .005rem rgba(0, 0, 0, .55);
+}
+
+/* Extracted from game-panels.css; original rule order retained. */
+.bslot.has-temp-layers .bond__count, .bpop__facts .bpop__temporary { color: var(--gold-2); }
+
+/* Keep navigation outside the scrolling card and clear of the viewport edges. */
+.bpop.bpop--center, .bpop-nav {
+  --bond-member-size: .9rem;
+  width: calc(7 * var(--bond-member-size) + 6 * .08rem + .44rem + 2px);
+}
+.bpop.bpop--center {
+  left: 50%; translate: -50% 0; max-width: calc(100% - .28rem);
+}
+.bpop--center .bpop__members:not(.has-stock) { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.bpop--center .square-op-thumb { width: min(100%, var(--bond-member-size)); }
+.bpop-nav {
+  --bond-nav-width: max(.6rem, 32px, calc(44px * var(--sp-ui, 1)));
+  position: absolute; top: 2.1rem; left: 50%; translate: -50% 0; z-index: 10;
+  max-width: calc(100% - 2 * (var(--bond-nav-width) + .14rem));
+  max-height: min(calc(100% - 2.4rem), calc(100dvh - 2.4rem)); display: grid;
+  grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); pointer-events: none;
+}
+.bpop-nav > .bpop {
+  position: relative; inset: auto; translate: none; width: 100%; max-width: 100%;
+  max-height: 100%; min-height: 0; min-width: 0; pointer-events: auto;
+}
+.bpop-nav__arrow {
+  position: absolute; top: 50%; translate: 0 -50%; width: var(--bond-nav-width); height: max(.9rem, var(--bond-nav-width));
+  display: grid; place-items: center; padding: 0; border: 0; background: transparent;
+  color: var(--text-hi); cursor: var(--sp-cursor-pointer, pointer); pointer-events: auto; filter: drop-shadow(0 2px 3px #000);
+}
+.bpop-nav__arrow--prev { right: calc(100% + .06rem); }
+.bpop-nav__arrow--next { left: calc(100% + .06rem); }
+.bpop-nav__image { width: 100%; height: 100%; object-fit: contain; opacity: .85; }
+.bpop-nav__arrow--prev .bpop-nav__image { transform: scaleX(-1); }
+.bpop-nav__arrow:hover .bpop-nav__image { opacity: 1; }
+.bpop-nav__arrow:focus-visible { outline: 2px solid var(--mint-400); outline-offset: 2px; }
+
+/* Approved official bond previews: separate native background, total/actual alpha and 36/58 icon layers.
+   [ASSUMED] The centre matte and CSS glows approximate the Unity material. The official screenshot confirms that
+   the layer count overlaps the lower disc; the stage sits over its top and the name immediately below it. */
+.bond.bond--official {
+  --bond-ring-color: var(--sp-c-skin-dark, var(--mint-400));
+  --bond-icon-active: var(--sp-c-bond-icon, #fff);
+  --bond-track-color: var(--bond-total-color, #535353cc);
+  --bond-halo-color: #fff;
+  --bond-halo-shadow: var(--sp-c-skin-light, var(--mint-400));
+  --bond-highlight: #fff;
+  --bond-rim-highlight: #fff;
+  --bond-rim-shadow: var(--bond-ring-color);
+  --bond-layer-font: max(12px, calc(var(--disc) * 15 / 58), calc(.1345 * var(--t)));
+  --bond-name-font: max(10px, calc(var(--disc) * 12 / 58), calc(.1076 * var(--t)));
+  --bond-name-top: max(calc(var(--disc) * 54 / 58), calc(var(--disc) * 39 / 58 + var(--bond-layer-font)));
+  position: relative;
+  gap: 0;
+  min-height: 44px;
+  padding-bottom: max(0px, calc(var(--bond-name-top) + var(--bond-name-font) * 1.2 - var(--disc)));
+}
+.bond.bond--official[data-theme="ac_s_closur"] {
+  --bond-track-color: #74777d;
+  --bond-halo-color: #f2faff;
+  --bond-halo-shadow: #e7f3ff;
+  --bond-highlight: #f6ffff;
+  --bond-rim-highlight: #d8efff;
+  --bond-rim-shadow: #3435ff;
+}
+/* [ASSUMED] Small-screen readability floors; scrolling and the existing coarse-pointer hit area remain in use. */
+.gm__bonds--pf .bslot { width: max(.74rem, 32px, calc(48px * var(--sp-ui, 1))); }
+.gm__bonds--pf .bslot .bond--official { --disc: max(.52rem, 32px, calc(36px * var(--sp-ui, 1))); }
+.gm__bonds--pf .bstrip-scroll .bstrip {
+  --bond-clip: max(.1rem, 8px);
+  padding-block: var(--bond-clip); margin-block: calc(-1 * var(--bond-clip));
+}
+.bond--official .bond__disc { isolation: isolate; }
+.bond--official .bond__theme-layer {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: calc(var(--disc) * var(--bond-rim-width) / var(--bond-root-size));
+  height: calc(var(--disc) * var(--bond-rim-height) / var(--bond-root-size));
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.bond--official .bond__theme-back {
+  width: calc(var(--disc) * var(--bond-back-width) / var(--bond-root-size));
+  height: calc(var(--disc) * var(--bond-back-height) / var(--bond-root-size));
+  background: var(--bond-back) center / contain no-repeat;
+  clip-path: circle(28.5% at 50% 50%);
+}
+.bond--official .bond__theme-track { background: var(--bond-track-color); opacity: .72; -webkit-mask: var(--bond-rim-track) center / contain no-repeat; mask: var(--bond-rim-track) center / contain no-repeat; }
+.bond--official .bond__theme-halo,
+.bond--official .bond__theme-edge,
+.bond--official .bond__theme-rim { -webkit-mask: var(--bond-rim-lit) center / contain no-repeat; mask: var(--bond-rim-lit) center / contain no-repeat; }
+.bond--official .bond__theme-halo { background: var(--bond-halo-color); filter: blur(calc(var(--disc) * 2 / 58)) drop-shadow(0 0 calc(var(--disc) * 2.7 / 58) var(--bond-halo-shadow)); opacity: .8; }
+.bond--official .bond__theme-edge { background: var(--bond-highlight); filter: blur(calc(var(--disc) * .8 / 58)); opacity: .92; }
+.bond--official .bond__theme-rim { background: var(--bond-ring-color); filter: drop-shadow(0 0 1px var(--bond-rim-highlight)) drop-shadow(0 0 3px var(--bond-rim-shadow)); }
+.bond--official.has-native-rim .bond__ring { visibility: hidden; }
+.bond--official .bond__ring circle.on { stroke: var(--bond-ring-color); filter: drop-shadow(0 0 2px var(--bond-ring-color)); }
+.gm .bond.bond--official .bond__core { position: relative; background: none; box-shadow: none; transform: none; }
+.bond--official .bond__icon { width: calc(var(--bond-icon-ratio) * 100%); height: calc(var(--bond-icon-ratio) * 100%); opacity: 0; }
+.bond--official .bond__core.has-icon::after {
+  content: ''; position: absolute; inset: 0; margin: auto;
+  width: calc(var(--bond-icon-ratio) * 100%); height: calc(var(--bond-icon-ratio) * 100%);
+  background: #5b6068;
+  -webkit-mask: var(--bond-icon) center / contain no-repeat;
+  mask: var(--bond-icon) center / contain no-repeat;
+  pointer-events: none;
+}
+.bond--official.is-active:not(.is-disabled) .bond__core.has-icon::after { background-color: var(--bond-icon-active); }
+.gm__bonds--pf .bslot .bond--official.is-active:not(.is-disabled) .bond__core.has-icon::after {
+  /* Upstream draws the foreground icon at 66% of the .52rem strip disc. */
+  width: .3432rem;
+  height: .3432rem;
+}
+.gm .bond--official .bond__glyph { color: #5b6068; }
+.gm .bond--official.is-active:not(.is-disabled) .bond__glyph { color: var(--bond-icon-active); }
+.bond--official .bond__tier {
+  position: absolute; top: calc(var(--disc) * -1 / 58); left: 50%; transform: translateX(-50%); z-index: 1;
+  color: #fff; font: 500 var(--bond-layer-font)/1 var(--font-num); white-space: nowrap;
+  text-shadow: 0 1px 2px #101b39, 0 0 2px #101b39; pointer-events: none;
+}
+.bond--official .bond__count {
+  top: calc(var(--disc) * 39 / 58); bottom: auto; left: 50%; width: max-content;
+  margin: 0; padding: 0; transform: translateX(-50%);
+  font: 500 var(--bond-layer-font)/1 var(--font-num); text-align: center; white-space: nowrap;
+}
+.gm .bond--official .bond__name {
+  position: absolute; top: var(--bond-name-top); left: 50%; width: max-content;
+  margin: 0; padding: 0; transform: translateX(-50%);
+  font-size: var(--bond-name-font); line-height: 1.2; text-align: center; white-space: nowrap;
+}
+.bond--official.is-disabled .bond__disc { filter: grayscale(1) brightness(.55); }
+.bond--official.is-disabled .bond__core { filter: none; }
+.gm__bonds--pf .bslot__off { margin-top: .04rem; }
+.gm__bonds--pf .bslot.is-open .bond--official { filter: brightness(1.08); }
+
+.bond.is-sprite .bond__disc::before {
+  content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: var(--bond-frame-size); height: var(--bond-frame-size);
+  background: var(--bond-frame) center / contain no-repeat; pointer-events: none;
+}
+.bond.is-sprite .bond__core { position: relative; background: none; box-shadow: none; }
+.bond.is-sprite .bond__icon { filter: brightness(0) invert(.65); }
+.bond.is-sprite.is-active:not(.is-disabled) .bond__icon { filter: brightness(0) opacity(.85); }
+.bond.is-sprite .bond__glyph { color: var(--text-lo); }
+.bond.is-sprite.is-active:not(.is-disabled) .bond__glyph { color: #06221a; }
+
+/* Enlarge only the central plate of the same sprite; clip away the ring in this second layer. The mint underneath keeps an
+   active centre lit while the sprite loads. */
+.bond.is-sprite .bond__core::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: var(--bond-frame) center / calc(var(--bond-frame-size) * 1.08) calc(var(--bond-frame-size) * 1.08) no-repeat;
+  clip-path: circle(46% at 50% 50%);
+}
+/* Place the 55-unit arc canvas at the centre of the 65-unit board. A trimmed arc keeps
+   that canvas's top-left origin even when it contains only a quarter of the circle. */
+.bond.has-cropped-arc .bond__disc::before {
+  --bond-arc-inset: calc(var(--bond-frame-size) * 5 / 65);
+  background: var(--bond-frame) var(--bond-arc-inset) var(--bond-arc-inset) / var(--bond-arc-size) no-repeat,
+    var(--bond-track) center / contain no-repeat;
+}
+.bond.has-cropped-arc .bond__core::before { background-image: var(--bond-track); }
+.bond.is-sprite.is-active:not(.is-disabled) .bond__core::before { background-color: var(--mint-400); }
+.bond.is-sprite .bond__core > .bond__icon, .bond.is-sprite .bond__core > .bond__glyph { position: relative; }
+/* Missing or failed frame images retain a readable disc without requesting guessed URLs. */
+.bond.is-frame-missing .bond__core { background: #29332f; border: 2px solid #718079; }
+.bond.is-frame-missing.is-active .bond__core { border-color: var(--mint-400); }
+.bond.is-frame-missing.is-active:not(.is-disabled) .bond__core { background: var(--mint-400); }
+
+/* Shared board sprites take the match tint. Native rings already use their own pack palette. */
+html[data-sp-match] .bond.is-sprite .bond__disc::before,
+html[data-sp-match] .bond.is-sprite .bond__core::before { filter: var(--sp-own-tint, none); }
+html[data-sp-match] .bond.is-sprite.is-active:not(.is-disabled) .bond__core::before { background-color: var(--sp-own-tint-base, var(--mint-400)); }
+html[data-sp-match] .bond.is-sprite.is-disabled .bond__disc::before { filter: grayscale(1) brightness(.55); }
+html[data-sp-match] .bond.is-sprite.is-disabled .bond__core::before { filter: none; }
+
+/* With no members, retain every segment but light none of them. */
+.bond.is-empty-progress .bond__disc::before,
+.bond.is-empty-progress .bond__core::before,
+html[data-sp-match] .bond.is-sprite.is-empty-progress .bond__disc::before,
+html[data-sp-match] .bond.is-sprite.is-empty-progress .bond__core::before { filter: grayscale(1) brightness(.6); }
+.bstrip--upstream .bslot__stage { top: calc(.44rem - var(--bond-frame-size) * (0.5 - var(--bond-rim-top))); }
+
+/* Scale all active theme layers to the upstream board sprite footprint. */
+.gm__bonds .bslot.is-active .bond--official { --disc: .52rem; }
+.gm__bonds .bslot.is-active .bond--official :is(.bond__theme-track, .bond__theme-rim, .bond__theme-halo, .bond__theme-edge) {
+  width: .815rem;
+  height: .815rem;
+}
+
+/* Fielded members glow; elite portraits retain their existing gold border. */
+.bpop__member.is-on .square-op-thumb__art { border-color: var(--mint-400); box-shadow: 0 0 .1rem rgba(23, 249, 183, .45); box-shadow: 0 0 .1rem color-mix(in srgb, var(--mint-glow) 45%, transparent); }
+.bpop__member.is-on .square-op-thumb.is-golden .square-op-thumb__art { border-color: var(--gold); }
+
+/* Only fielded elite members keep gold; all non-fielded members use the original grey frame. */
+.bpop__member:not(.is-on) .square-op-thumb .square-op-thumb__art {
+  border-color: #808080; border-image: var(--bpop-inactive-border, none) 3 / 1px; box-shadow: none;
+}

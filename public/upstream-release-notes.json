@@ -1,0 +1,9 @@
+{
+  "version": "0.3.3",
+  "title": "0.3.3 — 2026-10-25",
+  "entries": [
+    "Fixed the empty equipment slot in the shop: when Season 1 reaches level 5, the new slot stays in the equipment area and says it fills at the next refresh, instead of mixing with the Operator slots. A slot that is not open yet no longer shows \"Purchased\". The official shop tables of Season 1 (both parts) and Season 2 Part 1 were checked, with regression tests for purchases by one and four players on every difficulty, Improv equipment, random pools and rewards. Equipment levels follow the official data (Season 1: levels 5–6; Season 2 Part 1: levels 1–6).",
+    "Season 1 now also lets you swap with an Operator on the board while the Bench is full, in both drag directions and at the deployment limit. This is a deliberate difference kept by the maintainer on 2026-10-25: officially Season 1 does not allow it and it was added in Season 2. Capacity limits for buying, claiming rewards, retreating and new deployments are unchanged.",
+    "Fixed equipment on the Bench keeping the icon of the previous game version after switching. Equipment images are now cached by their real address, and Custom Squad and substitute records are refreshed with the data. Covers switching in the lobby, room votes and reconnects; battle results of all versions are unchanged."
+  ]
+}

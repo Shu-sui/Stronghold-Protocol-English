@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-12",
+  "forkRelease": "v0.4.2-extended.5",
+  "forkBase": "5d7f51f82bdf108cd948eb9ea6d3c357889a02ae",
+  "upstreamCommit": "296bcc21e38ea93e803dcefe797ece1478d13ff7",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+  },
+  "browser": "Microsoft Edge",
+  "path": "/dev/game-mock.html?shot=1&phase=BAND_DRAFT&render=engine",
+  "seed": 20260927,
+  "stage": "act2autochess_m01",
+  "note": "两边使用同一套本机素材和四席演示数据，Doctor·B 已选歌利亚。渲染耗时会影响画面中的剩余秒数。",
+  "fork": {
+    "file": "assets/screenshots/strategy-minimap.webp",
+    "width": 1440,
+    "height": 900,
+    "source": "docs/img/features/strategy-minimap.webp",
+    "sourceSha256": "e0f86b2971a64abe0103b9d856f1492b4d74bb73c29ffad5b9398c666bfe8598",
+    "sha256": "e0f86b2971a64abe0103b9d856f1492b4d74bb73c29ffad5b9398c666bfe8598"
+  },
+  "upstream": {
+    "file": "assets/screenshots/upstream-band_draft.webp",
+    "width": 1440,
+    "height": 900,
+    "source": "upstream/dev/game-mock.html?shot=1&phase=BAND_DRAFT&render=engine",
+    "sourceSha256": "459db05af93bf466e7ec6b0bd30eb821bed46111dfb2407be64a6e006d4fe131",
+    "sha256": "eac8af609c72cde71647d482a9dc939d458d6b676abbc967b1315be8a08a7406"
+  }
+}
