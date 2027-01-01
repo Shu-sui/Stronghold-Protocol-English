@@ -417,6 +417,19 @@ test('what voids a vote (toast to every member): a join, a spectator sitting dow
   }
 });
 
+test('a join that changes nobody keeps the vote: refused by a full room, or repeated by a member', () => {
+  const h = harness();
+  const { people: [a, b], room } = coop(h, 2);
+  while (room.freeSeat() >= 0) ok(h.lobby.addBot(a));
+  ok(h.lobby.proposeVersion(a, { version: 'act1autochess' }));
+  refused(h.lobby.join(h.player('Late'), { code: room.code }), ERR.ROOM_FULL);
+  ok(h.lobby.join(b, { code: room.code }));
+  assert.deepEqual(h.toasts(a), []);
+  ok(h.lobby.versionVote(b, { voteId: 1, agree: true }));
+  assert.equal(room.version, 'act1autochess');
+  h.lobby.shutdown();
+});
+
 test('what does not void a vote: spectators coming and going (a spectator\'s socket dropping too), AI seats added and removed', () => {
   const h = harness();
   const { people: [a], room } = coop(h, 2);
