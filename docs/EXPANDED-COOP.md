@@ -7,7 +7,7 @@
 从源码测试时可双击根目录 `start-multiplayer.cmd` 或在仓库根目录执行以下命令。该脚本只区分监听端口，仍从当前目录读取配置、依赖和素材。需要隔离日志、存档和设置时，应使用独立目录。
 
 ```powershell
-pwsh -File scripts/start-multiplayer.ps1
+powershell -ExecutionPolicy Bypass -File scripts/start-multiplayer.ps1
 ```
 
 脚本默认只监听本机；可用 `-BindAddress 0.0.0.0` 在自己的局域网测试。若实验端口被占用，脚本拒绝启动，不会停止占用者。3188 与 3288 分别对应游戏和主机控制台。只有显式设置 `SP_TEST_MODE=1` 才开启测试房间。
