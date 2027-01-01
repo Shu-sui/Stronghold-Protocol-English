@@ -275,6 +275,7 @@
   .title-main .title-tag { max-width: min(460px, calc(100vw - 40px)); font-size: 12px; line-height: 1.4; letter-spacing: normal; text-align: center; }
   .title-login { width: min(440px, calc(100vw - 40px)); margin-top: 12px; gap: 8px; padding: 12px 16px; }
   .title-data-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 8px; }
+  .title-data-actions .btn { padding-block: 3px; line-height: 1.2; }
   .title-corner--tl { display: none; }
 }
 /* The complete download and local-pack import actions live in resourcePanel.js. */

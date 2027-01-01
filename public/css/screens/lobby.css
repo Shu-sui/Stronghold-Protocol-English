@@ -1879,6 +1879,9 @@ button.ally-card:disabled { filter: grayscale(.7) brightness(.7); cursor: var(--
 .rs-foot { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: .2rem; padding: .1rem .3rem .2rem .22rem; z-index: 2; }
 .rs-foot__left { min-width: 0; }
 .rs-top__right { display: flex; align-items: center; gap: .14rem; }
+/* longer words: both sides of a team room's bar take a second row (a solo room's left side does too) */
+:where(html[data-script="alphabetic"]) .rs:not(.rs--solo) :is(.rs-top__left, .rs-top__right) { flex-wrap: wrap; }
+:where(html[data-script="alphabetic"]) .rs:not(.rs--solo) .rs-top__right { justify-content: flex-end; row-gap: .08rem; }
 .rs-loadout.hub-plate { width: auto !important; height: max(.56rem, 34px) !important; min-width: 0; padding: 0 .2rem 0 .14rem !important; }
 .rs-loadout.hub-plate .lo-entry__icon, .rs-loadout.hub-plate > .btn__icon { width: max(.36rem, 22px) !important; height: max(.36rem, 22px) !important; padding: .04rem; }
 .rs-loadout.hub-plate .btn__label { font-size:max(calc(.18 * var(--t)), 12px); }
@@ -1967,6 +1970,11 @@ button.ally-card:disabled { filter: grayscale(.7) brightness(.7); cursor: var(--
 .rs-search:disabled { opacity: .5; cursor: var(--sp-cursor-default, default); }
 .rs-search .icon { width: 1.1em; height: 1.1em; }
 .rs-go.proto-start { width: min(4.6rem, 40vw); }
+/* two long words: smaller and wrapped before the stripes; beside 开始搜寻 the button is half as wide and holds only them */
+:where(html[data-script="alphabetic"]) .rs .rs-go.proto-start .proto-start__label { flex: 1; min-width: 0; padding-right: 26%; font-size: max(calc(.35 * var(--t)), 18px); letter-spacing: .02em; line-height: 1.05; }
+:where(html[data-script="alphabetic"]) .rs .rs-search + .rs-go.proto-start { padding-left: .1rem; }
+:where(html[data-script="alphabetic"]) .rs .rs-search + .rs-go :is(.proto-start__mark, .proto-start__deco) { display: none; }
+:where(html[data-script="alphabetic"]) .rs .rs-search + .rs-go.proto-start .proto-start__label { padding-right: 0; font-size: max(calc(.3 * var(--t)), 16px); }
 .rs-go__box { display: grid; place-items: center; flex: none; width: max(.5rem, 28px); height: max(.5rem, 28px); border: 3px solid currentColor; border-radius: 6px; }
 .rs-go__box .icon { width: 80%; height: 80%; }
 .rs-go.is-ready { background: linear-gradient(180deg, #7ff3d4, #4fe0bf); }
@@ -2671,6 +2679,10 @@ button.ally-card:disabled { filter: grayscale(.7) brightness(.7); cursor: var(--
 .hub-reg__lockup img { width: min(4.6rem, 62vw); height: auto; filter: drop-shadow(0 .04rem .2rem rgba(0, 0, 0, .9)); }
 .hub-reg__lockup .hub-reg__title { font-size: calc(.38 * var(--t)); }
 .hub-reg__title { color: var(--reg-cream); letter-spacing: .1em; }
+/* "[Stronghold Protocol: Regulation]" is 21em on one line: keep it between the two side columns */
+@media (min-aspect-ratio: 4/3) {
+  :where(html[data-script="alphabetic"]) .hub-center--reg .hub-center__title { font-size: min(calc(.56 * var(--t)), calc((100vw - 2 * var(--hub-rail-width) - 1.2rem) / 20.8)); }
+}
 .hub-reg__brk { margin: 0 .08em; font-weight: 300; color: var(--reg-red-hi); }
 .lobby-hub[data-season="act3autochess"] .hub-center__ver { color: var(--reg-cream); }
 @media (max-width: 740px) and (max-height: 520px) and (aspect-ratio > 4/3) {

@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { buildVersionOverlay, reuseMapFromBase, overlayMatchesCommitted } from '../../tools/build-version-i18n.mjs';
-import { applyFileOverlay } from '../../shared/i18nData.js';
+import { applyFileOverlay, getPath, walkOverlay } from '../../shared/i18nData.js';
 
 test('reuses shared EN when Chinese text matches', () => {
   const data = { chess: { chess_x: { name: '折桠', skill: { name: '技', descRaw: '攻击力提升' } } } };
@@ -64,6 +65,47 @@ test('path leaves win over missing dict for the same record field', () => {
   });
   assert.equal(overlay.files.chess.chess_x.skill.descRaw, 'ATK +80%');
   assert.ok(report.totals.fromPaths >= 1);
+});
+
+test('a path leaf made for other Chinese text is skipped', () => {
+  const { overlay } = buildVersionOverlay({
+    data: { chess: { chess_x: { name: '甲', skill: { name: '新技能' } } } },
+    reuseMap: { '甲': 'A' },
+    pathLeaves: [{ file: 'chess', id: 'chess_x', path: ['skill', 'name'], en: 'Old Skill', zh: '旧技能' }],
+  });
+  assert.equal(overlay.files.chess.chess_x.skill, undefined);
+});
+
+test('Season 3 Part 2 does not keep Part 1 English where the Chinese changed', () => {
+  const read = (slug, file) => JSON.parse(readFileSync(new URL(`../../data/versions/${slug}/${file}.json`, import.meta.url), 'utf8'));
+  const [one, two] = ['act3autochess-v3_1', 'act3autochess-v3_1_1'];
+  const en1 = read(one, 'i18n/en').files;
+  const kept = [];
+  for (const [file, records] of Object.entries(read(two, 'i18n/en').files)) {
+    const zh1 = read(one, file), zh2 = read(two, file);
+    for (const [id, record] of Object.entries(records)) {
+      if (record._s !== undefined) continue;
+      walkOverlay(record, (path, en) => {
+        const before = getPath(zh1[id], path);
+        if (before !== undefined && before !== getPath(zh2[id], path) && getPath(en1[file]?.[id], path) === en) kept.push([file, id, ...path].join('/'));
+      });
+    }
+  }
+  assert.deepEqual(kept, []);
+});
+
+test('Season 3 Pledge cards carry the name of their own operator', () => {
+  for (const slug of ['act3autochess-v3_1', 'act3autochess-v3_1_1']) {
+    const read = (file) => JSON.parse(readFileSync(new URL(`../../data/versions/${slug}/${file}.json`, import.meta.url), 'utf8'));
+    const { names, files } = read('i18n/en');
+    const pledges = Object.entries(read('effects')).filter(([, e]) => e.name?.endsWith('的盟誓'));
+    assert.equal(pledges.length, 11, slug);
+    for (const [id, { name }] of pledges) {
+      const en = `${names[name.slice(0, -3)]}'s Pledge`;
+      assert.equal(files.effects[id].name, en, `${slug} ${id}`);
+      assert.equal(names[name], en, `${slug} ${name}`);
+    }
+  }
 });
 
 test('official reuse wins over Terra path leaves for the same Chinese text', () => {

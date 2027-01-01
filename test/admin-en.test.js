@@ -39,6 +39,23 @@ test('host console: every Chinese text in the page markup has English', () => {
   }
 });
 
+test('host console: every confirmation is English throughout, also around a name', () => {
+  const { tr } = translator();
+  const html = fs.readFileSync(new URL('../server/admin.html', import.meta.url), 'utf8');
+  const confirms = [...html.matchAll(/data-confirm="([^"]*)"/g)].map((m) => m[1].replace(/\$\{[^}]*\}/g, '7'));
+  assert.ok(confirms.length >= 8);
+  assert.deepEqual(confirms.filter((s) => /[\u4e00-\u9fff]/.test(tr(s))), []);
+  assert.equal(tr('移除 Amiya？不退金币。'), 'Remove Amiya? No Funds are refunded.');
+  assert.equal(tr('将 Wide 移出房间？对局中按离开规则处理。'), 'Remove Wide from the room? During a match, the rules for leaving apply.');
+  assert.equal(tr('关闭房间 YTLB？里面的玩家会被送回大厅。'), 'Close Room YTLB? Its players will be sent back to the lobby.');
+});
+
+test('host console: the stock filter keeps its Chinese values when the labels are translated', () => {
+  const html = fs.readFileSync(new URL('../server/admin.html', import.meta.url), 'utf8');
+  const options = html.match(/<select data-stock-kind>(.*?)<\/select>/)[1];
+  assert.deepEqual([...options.matchAll(/<option value="([^"]*)">/g)].map((m) => m[1]), ['', '干员', '装备', '自选']);
+});
+
 test('terminal tools: a composed status line', () => {
   assert.equal(en('已有 3 个分组、5 项'), 'Present: 3 groups, 5 items');
   assert.equal(en('plain'), 'plain');

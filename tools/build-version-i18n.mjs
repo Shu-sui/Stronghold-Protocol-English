@@ -84,17 +84,17 @@ export function reuseMapFromBase(baseEn, baseData) {
 
 /**
  * @param {{ data: Record<string, any>, reuseMap?: Record<string, string>, dict?: Record<string, string>,
- *   pathLeaves?: { file: string, id: string, path: (string|number)[], en: string }[], lang?: string, meta?: object }} input
+ *   pathLeaves?: { file: string, id: string, path: (string|number)[], en: string, zh?: string }[], lang?: string, meta?: object }} input
  */
 export function buildVersionOverlay({ data, reuseMap = {}, dict = {}, pathLeaves = [], lang = 'en', meta = null }) {
-  /** file → id → pathKey → en */
+  /** file → id → pathKey → leaf */
   const byPath = new Map();
   for (const leaf of pathLeaves) {
     if (!leaf?.file || leaf.id == null || !Array.isArray(leaf.path) || typeof leaf.en !== 'string') continue;
     if (!byPath.has(leaf.file)) byPath.set(leaf.file, new Map());
     const ids = byPath.get(leaf.file);
     if (!ids.has(leaf.id)) ids.set(leaf.id, new Map());
-    ids.get(leaf.id).set(leaf.path.map(String).join('\0'), leaf.en);
+    ids.get(leaf.id).set(leaf.path.map(String).join('\0'), leaf);
   }
   const files = {};
   const nameVotes = new Map();
@@ -112,7 +112,9 @@ export function buildVersionOverlay({ data, reuseMap = {}, dict = {}, pathLeaves
         texts++;
         // Official EN client text (Act1/Act2 reuse) wins; Terra / dict only fill what the EN client lacks.
         const reuseEn = typeof reuseMap[zh] === 'string' && reuseMap[zh] && reuseMap[zh] !== zh ? reuseMap[zh] : null;
-        const pathEn = pathMap?.get(path.map(String).join('\0'));
+        const leaf = pathMap?.get(path.map(String).join('\0'));
+        // ids move between versions: a leaf made for another Chinese text is another record's English
+        const pathEn = leaf && (leaf.zh == null || leaf.zh === zh) ? leaf.en : null;
         const pathOk = typeof pathEn === 'string' && pathEn && pathEn !== zh ? pathEn : null;
         const dictEn = typeof dict[zh] === 'string' && dict[zh] && dict[zh] !== zh ? dict[zh] : null;
         const en = reuseEn || pathOk || dictEn;

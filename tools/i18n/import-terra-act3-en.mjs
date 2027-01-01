@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Import Terra Archive EN for act3autochess into (under .cache/, never committed — Terra's README terms):
 //   .cache/terra-tl-en/terra-act3-en.json        — flat zh→en (for reuse-misses)
-//   .cache/terra-tl-en/terra-act3-en-paths.json  — {file,id,path,en} leaves keyed by act3 ids
+//   .cache/terra-tl-en/terra-act3-en-paths.json  — {file,id,path,en,zh} leaves keyed by act3 ids
 // tools/build-version-i18n.mjs reads both and writes the committed data/versions/<slug>/i18n/en.json.
 //
 // Source: https://files.terra-archive.net/assets/tl/en/manifest.json → autochess.json + autochess-kits.json
@@ -186,7 +186,7 @@ const chessRows = loadDataFile('chess') || {};
 
 /** @type {Record<string, string>} */
 const dict = Object.create(null);
-/** @type {{ file: string, id: string, path: (string|number)[], en: string }[]} */
+/** @type {{ file: string, id: string, path: (string|number)[], en: string, zh: string }[]} */
 const paths = [];
 const seenPath = new Set();
 
@@ -202,7 +202,7 @@ const addPath = (file, id, path, en, zh, { keepRich = false } = {}) => {
   const key = `${file}\0${id}\0${path.map(String).join('\0')}`;
   if (seenPath.has(key)) return;
   seenPath.add(key);
-  paths.push({ file, id, path, en: e });
+  paths.push({ file, id, path, en: e, zh });
   if (zh) addDict(zh, keepRich ? stripTags(e) || e : e);
 };
 
