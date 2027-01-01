@@ -8,6 +8,8 @@ Recruit Operators in your browser, set up a lineup and fight alongside friends. 
 
 This source is extended version **`v0.4.2-extended.10`**, based on upstream v0.4.2 and following upstream up to [round 119](CHANGELOG.md). [Changes and upgrade notes](docs/RELEASE-V0.4.2-EXTENDED.10.md) · [Update history](docs/LOCAL-CHANGELOG.md) (both in Chinese)
 
+Operators and summons now strike on the hit frame of their attack animation. Kazemaru's "Paper Substitute" only unfreezes the slot it replaces, and the list of disabled Operators only shows those loaded in the current mode. Server hosts can configure a certificate to enable HTTPS.
+
 > This project is not affiliated with or licensed by Arknights. The rights to game assets and data belong to their owners; see [NOTICE.md](NOTICE.md).
 
 ## English in this copy
@@ -31,6 +33,8 @@ The script checks the environment and assets, starts the server and opens the br
 By hand:
 
 ```powershell
+git clone https://github.com/Shu-sui/Stronghold-Protocol-English.git
+cd Stronghold-Protocol-English
 npm ci
 npm run setup
 npm start
@@ -52,7 +56,7 @@ If something does not start, run `npm run doctor` to check the Node version, ass
 
 ### Windows launcher 1.4.3
 
-[Download the Windows launcher 1.4.3 (x64 ZIP)](https://github.com/zhewang448/Stronghold-Protocol/releases/download/v0.4.2-extended.10/StrongholdProtocolLauncher-v1.4.3-win-x64.zip). Extract it and double-click `StrongholdProtocolLauncher.exe`. Choose an empty folder to install the game and a portable Node.js automatically, or import an existing instance. Closing the window leaves the game server running; to stop it, use the launcher's stop server button. Note that the launcher downloads the published release, which does not contain the English additions of this copy.
+[Download the Windows launcher 1.4.3 (x64 ZIP)](https://github.com/zhewang448/Stronghold-Protocol/releases/download/v0.4.2-extended.10/StrongholdProtocolLauncher-v1.4.3-win-x64.zip). Extract it and double-click `StrongholdProtocolLauncher.exe`. Choose an empty folder to install the game and a portable Node.js automatically, or import an existing instance. Closing the window leaves the game server running; to stop it, use the launcher's stop server button. For the download proxy, updates and instance management see the [launcher notes](launcher/README.md). Note that the launcher downloads the published release, which does not contain the English additions of this copy.
 
 ### Release packages
 
