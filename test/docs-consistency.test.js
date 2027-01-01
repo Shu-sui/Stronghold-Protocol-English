@@ -1,4 +1,4 @@
-// Documentation ⇄ code consistency (docs/DESIGN.md with docs/design/ and docs/history/, DATA.md, META.md, SIM.md, README.md,
+// Documentation ⇄ code consistency (docs/DESIGN.md with docs/design/ and docs/history/, DATA.md, META.md, SIM.md, README.zh.md,
 // DEPLOY.md, PLAYING.md).
 // Every rule the final documentation sweep corrected is checked twice: the code still behaves as the docs now say, and
 // the stale wording does not come back. Topics: combat / boss clocks in REAL seconds (overtime after 150 real s,
@@ -67,7 +67,7 @@ const DESIGN = designText(ROOT);
 const META = doc('docs/META.md');
 const DATA_MD = doc('docs/DATA.md');
 const SIM = doc('docs/SIM.md');
-const README = doc('README.md');
+const README = doc('README.zh.md');
 const DEPLOY = doc('docs/DEPLOY.md');
 const PLAYING = doc('docs/PLAYING.md');
 /** The table row of DATA.md whose first cell is `key` (backticked), or ''. */

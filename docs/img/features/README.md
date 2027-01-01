@@ -1,6 +1,6 @@
 # 当前界面截图
 
-本目录供[项目首页](../../../README.md)、[特色图鉴](../../FORK-FEATURES.md)、[游玩指南](../../PLAYING.md)、[作战试算](../../TRAINING.md)和 [Pages](../../../site/README.md) 共用。图文对应 2026-12-12 的 `v0.4.2-extended.5` 发布界面。[截图清单](capture-20261212.json)记录每张图片的用途标识、宽高、原始 PNG 与发布 WebP 的 SHA-256。基线提交只记录拍摄起点，拍摄时包含工作区尚未提交的修改。
+本目录供[项目首页](../../../README.zh.md)、[特色图鉴](../../FORK-FEATURES.md)、[游玩指南](../../PLAYING.md)、[作战试算](../../TRAINING.md)和 [Pages](../../../site/README.md) 共用。图文对应 2026-12-12 的 `v0.4.2-extended.5` 发布界面。[截图清单](capture-20261212.json)记录每张图片的用途标识、宽高、原始 PNG 与发布 WebP 的 SHA-256。基线提交只记录拍摄起点，拍摄时包含工作区尚未提交的修改。
 
 ## 拍摄与复查
 

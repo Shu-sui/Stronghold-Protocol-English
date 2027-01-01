@@ -5,10 +5,10 @@ import fs from 'node:fs';
 import { RELEASE_TAG } from '../server/release-version.js';
 
 const read = (rel) => fs.readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
-const DOCS = ['README.md', 'docs/HANDOFF.md', 'docs/LOCAL-DEV.md', 'docs/DEPLOY.md', 'docs/LOCAL-CHANGELOG.md', 'scripts/README.md'];
+const DOCS = ['README.md', 'README.zh.md', 'docs/HANDOFF.md', 'docs/LOCAL-DEV.md', 'docs/DEPLOY.md', 'docs/LOCAL-CHANGELOG.md', 'scripts/README.md'];
 
 test('README, HANDOFF, LOCAL-DEV and LOCAL-CHANGELOG name RELEASE_TAG as the current release', () => {
-  const readme = read('README.md');
+  const readme = read('README.zh.md');
   assert.ok(readme.includes(`badge/version-${RELEASE_TAG.slice(1).replace(/-/g, '--')}-`), 'README badge');
   assert.ok(readme.includes(`当前源码对应扩展版 **\`${RELEASE_TAG}\`**`), 'README 当前版本');
   assert.ok(read('docs/HANDOFF.md').includes(`当前版本为 \`${RELEASE_TAG}\``), 'HANDOFF §2 当前版本');

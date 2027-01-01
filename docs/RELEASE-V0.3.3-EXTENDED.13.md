@@ -43,4 +43,4 @@
 
 发版另核对版本文档、签名、实际 ZIP 的程序清单、素材索引、全新安装和从 v0.3.3-extended.12 升级。完整执行日志与回滚记录保存在本机发布证据目录。实体手机温升、续航和二十名真人同时在线的整场性能尚未验收，AI 小样本对照不代表总体胜率。
 
-原上游固定参考 [eff7d93a](https://github.com/sganggs/Stronghold-Protocol/tree/eff7d93abbd1bd6986e2e9c2d7a1e066b1975bbc)，代码沿 GPL-3.0-or-later；官方数据固定到 CN 2.7.81／2.7.91。规则假设、模组适配与 AI 启发式的 [ASSUMED] 边界见 [实施记录](UPSTREAM-DEV-20261108.md)。感谢 sganggs 及上游、社区贡献者；既有来源与许可见 [仓库索引](../README.md#仓库索引) 和 [第三方声明](../THIRD-PARTY-NOTICES.md)。
+原上游固定参考 [eff7d93a](https://github.com/sganggs/Stronghold-Protocol/tree/eff7d93abbd1bd6986e2e9c2d7a1e066b1975bbc)，代码沿 GPL-3.0-or-later；官方数据固定到 CN 2.7.81／2.7.91。规则假设、模组适配与 AI 启发式的 [ASSUMED] 边界见 [实施记录](UPSTREAM-DEV-20261108.md)。感谢 sganggs 及上游、社区贡献者；既有来源与许可见 [仓库索引](../README.zh.md#仓库索引) 和 [第三方声明](../THIRD-PARTY-NOTICES.md)。

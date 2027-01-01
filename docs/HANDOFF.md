@@ -5,7 +5,7 @@
 
 | 要做的事 | 从这里开始 |
 | --- | --- |
-| 运行游戏、开服或升级 | [快速开始](../README.md#开始运行)、[部署与恢复](DEPLOY.md)、[Windows 启动器](../launcher/README.md) |
+| 运行游戏、开服或升级 | [快速开始](../README.zh.md#开始运行)、[部署与恢复](DEPLOY.md)、[Windows 启动器](../launcher/README.md) |
 | 定位功能和测试 | [代码地图](ARCHITECTURE.md)、[扩展开发笔记](LOCAL-DEV.md)、[规则索引](DESIGN.md) |
 | 跟进上游 | [维护原则](../CONTRIBUTING.md#上游跟进与扩展维护)、[迁移记录](history/0.4.0.md)、[逐场 Golden 变化](../test/golden/README.md) |
 | 查面向玩家的说明 | [特色图鉴](FORK-FEATURES.md)、[玩法指南](PLAYING.md)、[作战试算](TRAINING.md) |

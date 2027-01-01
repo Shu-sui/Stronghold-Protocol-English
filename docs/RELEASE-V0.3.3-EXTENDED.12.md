@@ -57,6 +57,6 @@
 
 专项检查覆盖动态下载选择、基础静态图、签名分组、跳过/保留/补装、暂存范围切换、客户端偏好和包装导入边界；114 项集中 Node 检查通过，后续暂停切换回归 15 项通过。真实 Chromium/Edge 的素材页、控制台、鼠标、吸附及自选弹窗通过；素材页验证四种尺寸无横向溢出、选择持久保存。启动器 WPF 构建通过，原生分包安装 10 项、完整安装与多实例 23 项通过。四语言 3,306/3,306，无缺词。发布附件继续按逐文件哈希、CRC、旧版安装与回滚流程核验，详细记录保存在本机发布证据目录。
 
-感谢 sganggs 及上游贡献者，Stardust-minus 及其仓库贡献者（指定 UI 参考 7f39464，GPL-3.0-or-later），DoingStone/Arknights-Mouse（固定 e1249037，代码 MIT，美术不属于 MIT 授权），以及 DoraCat、isomerpoi、xinhai-ai 与其他社区作者。完整贡献范围与许可见 [仓库索引](../README.md#仓库索引)、[NOTICE](../NOTICE.md) 与 [第三方声明](../THIRD-PARTY-NOTICES.md)。
+感谢 sganggs 及上游贡献者，Stardust-minus 及其仓库贡献者（指定 UI 参考 7f39464，GPL-3.0-or-later），DoingStone/Arknights-Mouse（固定 e1249037，代码 MIT，美术不属于 MIT 授权），以及 DoraCat、isomerpoi、xinhai-ai 与其他社区作者。完整贡献范围与许可见 [仓库索引](../README.zh.md#仓库索引)、[NOTICE](../NOTICE.md) 与 [第三方声明](../THIRD-PARTY-NOTICES.md)。
 
 **如果这次大更新让你玩得更顺手，欢迎点一下仓库右上角的 Star ⭐。** 也欢迎继续反馈问题和复现步骤，帮助这个非商业同人项目改进。

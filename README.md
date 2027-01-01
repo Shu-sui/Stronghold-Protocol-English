@@ -1,457 +1,443 @@
-# 卫戍协议：盟约 · Stronghold Protocol: Alliance
+# Stronghold Protocol: Alliance
 
-中文 · [English](README.en.md)
+[中文](README.zh.md) · English
 
-![扩展源码版本](https://img.shields.io/badge/version-0.4.2--extended.10-blue)
-![基础游戏版本](https://img.shields.io/badge/version-0.4.2-2ea44f)
-![许可](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)
+Recruit Operators in your browser, set up a lineup and fight alongside friends. This is a non-commercial, extended fan version of the Arknights mode *Stronghold Protocol: Alliance*. It supports Solo Simulation and **Team Simulation for 1–4 players**. The host can raise the limit to 20 players, and AI can fill empty seats.
 
-在浏览器里招募干员、布置阵容，与朋友合作迎敌。这是《明日方舟》「卫戍协议：盟约」的非商业同人扩展版，支持独立模拟与 **1–4 人同盟模拟**。房主可将人数上限调至 20 人，空位可由 AI 补齐。
+**[Project page and feature gallery](https://zhewang448.github.io/Stronghold-Protocol/)** · [Download the release](https://github.com/zhewang448/Stronghold-Protocol/releases/latest) · [Run the game](#run-the-game) · [Play with friends](#play-with-friends) · [Features in detail](#features-in-detail) · [Report a problem](https://github.com/zhewang448/Stronghold-Protocol/issues)
 
-**[打开项目展示页 · 改进图鉴](https://zhewang448.github.io/Stronghold-Protocol/)** · [下载正式版](https://github.com/zhewang448/Stronghold-Protocol/releases/latest) · [开始运行](#开始运行) · [和朋友一起玩](#和朋友一起玩) · [本库特色详解](#本库特色详解) · [反馈问题](https://github.com/zhewang448/Stronghold-Protocol/issues)
+This source is extended version **`v0.4.2-extended.10`**, based on upstream v0.4.2 and following upstream up to [round 119](CHANGELOG.md). [Changes and upgrade notes](docs/RELEASE-V0.4.2-EXTENDED.10.md) · [Update history](docs/LOCAL-CHANGELOG.md) (both in Chinese)
 
-当前源码对应扩展版 **`v0.4.2-extended.10`**，基于上游 v0.4.2，已跟进至[上游第 119 轮](CHANGELOG.md)。[本版改动与升级说明](docs/RELEASE-V0.4.2-EXTENDED.10.md) · [历次更新](docs/LOCAL-CHANGELOG.md)
+Operators and summons now strike on the hit frame of their attack animation. Kazemaru's "Paper Substitute" only unfreezes the slot it replaces, and the list of disabled Operators only shows those loaded in the current mode. Server hosts can configure a certificate to enable HTTPS.
 
-干员和召唤物按攻击动作的命中帧出手。风丸「纸片替身」只解冻被替换的卡位，规程禁用名单只显示本模式载入的干员。服主可配置证书启用 HTTPS。
+> This project is not affiliated with or licensed by Arknights. The rights to game assets and data belong to their owners; see [NOTICE.md](NOTICE.md).
 
-A non-commercial fan remake of the Arknights mode *Stronghold Protocol: Alliance*, with online invitations, host tools, round statistics, replays, personal-data backups and optional cosmetics.
+## English in this copy
 
-> 本项目与《明日方舟》官方无隶属或授权关系。游戏素材与数据的权利归原权利人，详见 [NOTICE.md](NOTICE.md)。
+- The game opens in English with English voices for anyone who has not saved another choice. If your browser already saved Chinese, switch at the top right of the title screen or open `http://localhost:3000/?lang=en`.
+- All six seasons have English game text. Official English is used where it exists; the rest is a community translation. The overlays of three older seasons were made for this copy.
+- The host console, setup, doctor and start scripts are in English. Set `SP_ADMIN_LANG=zh` to get the Chinese console back.
+- The developer documents, changelogs and source comments are still in Chinese, and so is any Chinese text drawn inside official pictures.
 
-## Windows 启动器 1.4.3
+## Run the game
 
-[下载 Windows 启动器 1.4.3（x64 ZIP）](https://github.com/zhewang448/Stronghold-Protocol/releases/download/v0.4.2-extended.10/StrongholdProtocolLauncher-v1.4.3-win-x64.zip)。新版会在安装和复用便携 Node.js 时检查运行环境。已安装 1.4.2 的服主可以沿用现有实例。
+You need **Node.js 22 or 24** and a modern browser with WebGL. Windows, macOS and Linux can all host. Phones work best in landscape. Battles are simulated in each player's browser, so device speed affects smoothness.
 
-解压后双击 `StrongholdProtocolLauncher.exe`。选择空目录可自动安装游戏和便携 Node.js，也可导入已有实例。关闭窗口后游戏服务继续运行，停服请点「停止服务器」。下载代理、更新和实例管理见[启动器说明](launcher/README.md)。
+### Start it
 
-如果本项目帮到了你，欢迎点一下仓库右上角的 Star ⭐，也欢迎反馈问题，帮助这个非商业同人项目继续改进。
+- **Windows**: double-click `scripts\start-windows.bat`.
+- **macOS / Linux**: run `bash scripts/start.sh` in the project folder.
 
-## 开始运行
+The script checks the environment and assets, starts the server and opens the browser. The game address is `http://localhost:3000` by default. The console address is on the `Console:` line of the start log. Press `Ctrl+C` in the window to stop the server.
 
-Windows 服主可直接使用上方的[启动器](#windows-启动器-143)。手动安装和源码运行见下文。
-
-需要 **Node.js 22 或 24** 和支持 WebGL 的现代浏览器；Windows、macOS、Linux 均可开服。手机建议横屏游玩，战斗在玩家浏览器中模拟，设备性能会影响流畅度。
-
-### 下载整合包
-
-**基础安装由 Lite 程序包和 common、local、fx 三组素材分包组成。** 推荐用启动器自动组装。手动安装时合并同版四个基础 ZIP 的同名文件夹，动态立绘按需合并 dynamic ZIP。第三期下半的 37 条新增音频随同版素材分包提供，单独使用 Lite 并通过公开源下载素材可能仍缺音频。 [本库 Releases](https://github.com/zhewang448/Stronghold-Protocol/releases)
-
-| 附件 | 适合的情况 |
-| --- | --- |
-| `*-lite.zip` | 游戏代码与运行依赖。搭配三组基础素材分包组装新实例 |
-| `*-update.zip`、`*-update-index.json` | 本次仅支持从 `v0.4.2-extended.9` 直接增量升级。更早的版本请在控制台检查可用的升级路径 |
-| `*-common-art.zip`、`*-local-art.zip`、`*-fx-art.zip` | 签名素材分包，由支持分包的更新器和启动器按需下载 |
-| `*-dynamic-art.zip` | 可选动态立绘包，启动器新建实例时按需勾选，之后可在控制台补装 |
-| `*-art-index.json` | 启动器和更新器据此校验素材并匹配分包 |
-| `SHA256SUMS.txt` | 用于核对安装包的 SHA-256 校验值 |
-| `SHA256SUMS.txt.sig` | 维护者对校验值的 Ed25519 签名，控制台更新据此确认安装包来自本库；更早的版本没有此附件 |
-
-- **Windows**：随包有同版 `StrongholdProtocolLauncher.exe` 时可双击使用；否则双击 `scripts/start-windows.bat`。
-- **macOS / Linux**：在解压后的项目目录运行 `bash scripts/start.sh`。
-
-脚本会检查环境与素材、启动服务器并打开浏览器。默认游戏地址为 `http://localhost:3000`，控制台地址见启动日志的 `Console:` 行。
-
-### 升级
-
-**本次增量包仅支持从 `v0.4.2-extended.9` 直接升级至 `v0.4.2-extended.10`。** 请先结束对局、备份安装目录和存档，再在服主控制台检查更新。旧版休整期快照可能无法恢复，旧回放按新版战斗时序重新推演时，结果可能与原局有出入。更新后请重启服务，让所有玩家刷新页面。
-
-更早版本可按控制台提示分步更新。若旧版控制台不支持更新，可用启动器在新目录安装本版，或停服后手动解压到新目录，再迁移旧目录 `logs/` 中需要的记录和设置。跨赛季升级见[部署说明](docs/DEPLOY.md#本库控制台的增量链与素材分包)。
-
-### 从源码运行
+By hand:
 
 ```powershell
-git clone https://github.com/zhewang448/Stronghold-Protocol.git
-cd Stronghold-Protocol
+git clone https://github.com/Shu-sui/Stronghold-Protocol-English.git
+cd Stronghold-Protocol-English
 npm ci
 npm run setup
 npm start
 ```
 
-`setup` 准备数据和默认素材；下载中断后可重新运行续传。网络下载失败时可尝试：
+`setup` prepares the data and the default art. The project's documents put the first download at about 720 MB, while its asset list adds up to about 3.3 GB, so keep at least 4 GB free. If it is interrupted, run it again to resume. If the download fails, try:
 
 ```powershell
 node tools/setup.mjs --asset-source=mirror
 ```
 
-需要皮肤时另外安装，然后重启服务器并刷新游戏页面：
+Skins are installed separately. Restart the server and refresh the game page afterwards:
 
 ```powershell
 node tools/install-skins.mjs --all
 ```
 
-安装选项与失败重试见[皮肤说明](docs/SKINS.md)。启动有问题时运行 `npm run doctor`，检查 Node 版本、素材、端口与网络配置。
+If something does not start, run `npm run doctor` to check the Node version, assets, port and network.
 
-### 官方本地素材
+### Windows launcher 1.4.3
 
-表情和「玩法说明」的教程图随上面的素材一起从公开镜像下载。源码和轻量包的默认下载流程不含官方战场场景、3D 棋盘、召唤物模型等本地素材；缺少场景时 3D 棋盘回退为金属地块。
+[Download the Windows launcher 1.4.3 (x64 ZIP)](https://github.com/zhewang448/Stronghold-Protocol/releases/download/v0.4.2-extended.10/StrongholdProtocolLauncher-v1.4.3-win-x64.zip). Extract it and double-click `StrongholdProtocolLauncher.exe`. Choose an empty folder to install the game and a portable Node.js automatically, or import an existing instance. Closing the window leaves the game server running; to stop it, use the launcher's stop server button. For the download proxy, updates and instance management see the [launcher notes](launcher/README.md). Note that the launcher downloads the published release, which does not contain the English additions of this copy.
 
-优先合并[本库同版](https://github.com/zhewang448/Stronghold-Protocol/releases)的 `*-local-art.zip` 与 `*-fx-art.zip`，或从本机游戏客户端提取。若只能取得**同一基础版本**的上游完整包，可从中复制 `public/assets/local/` 和 `data/local-assets.json`。扩展版新增素材仍需从本库补齐，具体见[部署说明 §6](docs/DEPLOY.md#6-本地客户端素材可选)。
+### Release packages
 
-## 六个玩法版本
+**A basic install is the Lite program package plus three asset packs: common, local and fx.** The launcher assembles them for you. To install by hand, merge the folders of the four ZIPs of the same version; add the dynamic ZIP if you want animated illustrations. The 37 new audio files of Season 3 Part 2 come with the asset packs, so Lite with art from public sources may lack them. [Releases](https://github.com/zhewang448/Stronghold-Protocol/releases)
 
-第一期至第三期各有上半和下半。第三期下半是新玩家默认，已有玩家保存的选择优先生效。已有同盟通过房主提案及真人一致投票切换。七名本地联动干员在全部六个赛季均可加入自选编队。服主可用 `--versions act2autochess` 限制单版，或用 `--versions <id,id> --version-default <id>` 指定列表和默认项。 [部署配置](docs/DEPLOY.md#11-六版本开放与部署配置)
+| File | What it is for |
+| --- | --- |
+| `*-lite.zip` | Game code and runtime dependencies. Combine with the three basic asset packs for a new instance |
+| `*-update.zip`, `*-update-index.json` | Direct incremental upgrade from `v0.4.2-extended.9` only. For older versions, check the upgrade paths in the console |
+| `*-common-art.zip`, `*-local-art.zip`, `*-fx-art.zip` | Signed asset packs, downloaded as needed by the updater and launcher |
+| `*-dynamic-art.zip` | Optional animated illustrations; tick it when creating an instance, or add it later in the console |
+| `*-art-index.json` | Used by the launcher and updater to verify assets and match packs |
+| `SHA256SUMS.txt` | SHA-256 checksums of the packages |
+| `SHA256SUMS.txt.sig` | The maintainer's Ed25519 signature of the checksums; older versions do not have it |
 
-## 和朋友一起玩
+### Upgrading
 
-1. 主机启动服务器，将启动日志里的**局域网游戏地址**发给朋友；同一网络的玩家在浏览器里打开它。
-2. 选择「同盟模拟」并创建同盟，分享 4 位密钥或邀请链接；也可从等待室直接邀请本服在线玩家，对方确认后加入。
-3. 等待朋友加入，或加入 AI 队友填补空位，再开始对局。
+**This incremental package only upgrades `v0.4.2-extended.9` to `v0.4.2-extended.10`.** End matches, back up the install folder and saves, then check for updates in the host console. Old Rest Phase snapshots may not be recoverable, and old replays simulated again with the new battle timing may give a different result. Restart the service after updating and have all players refresh the page. An official update replaces files in this folder, including the English changes.
 
-不在同一局域网时，Windows 可用本库开服脚本生成临时公网地址。先安装 Node.js 与 cloudflared，并完成游戏环境准备：
+For older versions, follow the console's prompts step by step. If an old console cannot update, install this version in a new folder with the launcher, or stop the service and extract it to a new folder, then move the records and settings you need from the old `logs/`. For upgrades across seasons see the [deployment guide](docs/DEPLOY.md#本库控制台的增量链与素材分包).
+
+### Official local assets
+
+Emotes and the tutorial pictures come from public mirrors with the other art. The default download does not include official battlefield scenes, the 3D board, summon models and other local assets. Without scenes the 3D board falls back to metal tiles.
+
+The best source is `*-local-art.zip` and `*-fx-art.zip` from the [release of the same version](https://github.com/zhewang448/Stronghold-Protocol/releases), or extraction from a game client on your computer. If you only have the upstream full package of the **same base version**, copy `public/assets/local/` and `data/local-assets.json` from it. Assets added by the extended version must still come from this project; see the [deployment guide, section 6](docs/DEPLOY.md#6-本地客户端素材可选).
+
+## Six game versions
+
+Seasons 1 to 3 each have two parts. Season 3 Part 2 is the default for new players; an existing player's saved choice comes first. An existing alliance switches version when the host proposes it and all real players agree. The seven locally added collaboration Operators can join a Custom Squad in all six seasons. The host can limit the server to one version with `--versions act2autochess`, or give a list and default with `--versions <id,id> --version-default <id>`. [Deployment options](docs/DEPLOY.md#11-六版本开放与部署配置)
+
+## Play with friends
+
+1. Start the server and send friends the **local network address** from the start log. Players on the same network open it in a browser.
+2. Choose Team Simulation and create an alliance, then share the 4-character key or the invitation link. You can also invite online players of this server from the waiting room; they join after accepting.
+3. Wait for friends or add AI teammates to empty seats, then start the match.
+
+If you are not on the same network, the Windows script can create a temporary public address. Install Node.js and cloudflared and prepare the game first:
 
 ```powershell
 winget install Cloudflare.cloudflared
 .\scripts\start-tunnel.bat
 ```
 
-已有证书的服主可设置 `SP_TLS_CERT` 与 `SP_TLS_KEY`，直接提供 [HTTPS/WSS](docs/DEPLOY.md#24-反向代理与-https有域名时)。主机控制台仍使用独立的管理端口。
+If you have a certificate, set `SP_TLS_CERT` and `SP_TLS_KEY` to serve [HTTPS/WSS](docs/DEPLOY.md#24-反向代理与-https有域名时) directly. The host console still uses its own port.
 
-临时网址可能随隧道重启而变化，换址前请[导出个人数据](#个人数据备份与域名迁移)。`Ctrl+C` 停止本窗口创建的进程。连接已有服务时只关闭隧道。端口、后台运行和其他联机方式见[脚本说明](scripts/README.md)与[部署说明](docs/DEPLOY.md)。
+A temporary address can change when the tunnel restarts, so [export your personal data](#personal-data-backup-and-domain-migration) before changing address. `Ctrl+C` stops the processes this window started; when connected to an existing service it only closes the tunnel. For ports, running in the background and other ways to connect, see the [script notes](scripts/README.md) and the [deployment guide](docs/DEPLOY.md).
 
-自建反向代理需要转发 WebSocket `/ws`，并在域名根路径运行单个常驻 Node.js 实例。玩家资料保存在本机浏览器，不是线上账号登录系统；知道游戏地址的人即可进入。主机控制台默认仅限开服电脑访问。
+Your own reverse proxy must forward the WebSocket `/ws` and run one permanent Node.js instance at the root path of the domain. Player profiles are stored in the local browser; there is no online account system, so anyone who knows the game address can enter. By default the host console is limited to the hosting computer.
 
-刷新或断线后，同盟模拟可在 **10 分钟**内重连，独立模拟可在 **24 小时**内恢复原座位，前提是服务器和该对局仍在运行。默认每次休整期保存本机恢复文件；同版本重启后恢复进行中的对局，回到最近休整期开始，保留当时机变，作战中重启需重打本回合。玩家仍用原浏览器身份重连。等待室与聊天不恢复；关闭恢复或版本指纹不符时不能自动续局；玩法插件局暂不支持跨服务重启恢复。
+After a refresh or a lost connection, you can return to a Team match within **10 minutes** and to your seat in a Solo match within **24 hours**, as long as the server and match are still running. By default a recovery file is saved on the host at every Rest Phase. After a restart of the same version, matches in progress resume at the start of the latest Rest Phase with the same Improv choice; a restart during battle means replaying the round. Players reconnect with the same browser identity. Waiting rooms and chat are not restored. Matches cannot resume if recovery is off or the version fingerprint differs, and matches with gameplay plugins cannot be recovered across a service restart yet.
 
-## 本库特色详解
+## Features in detail
 
-![本版界面图览，展示商店心愿单、手动卡池分组、结算互赞与重新推演](docs/img/features/branch-overview.webp)
+![Overview of the interface: shop wishlist, manual pool groups, likes after a match and re-simulation](docs/img/features/branch-overview.webp)
 
-| 我想做什么 | 入口 |
+| I want to… | Go to |
 | --- | --- |
-| 上场前试阵容 | [作战试算](#作战试算) · [命名调配预设](#命名调配预设) · [自选编队](docs/FORK-FEATURES.md#自选编队每阶最多带两名) |
-| 和队友一起玩 | [分池与投票加速](#多人扩容与分组联机) · [房间设置](#同盟与房间设置) · [邀请玩家](#在线玩家状态与房间邀请) · [聊天与标点](#公告聊天与战场标点) |
-| 找卡、摆阵和复盘 | [心愿单与覆盖热力图](#商店心愿单与覆盖热力图) · [局内统计与回放](#局内统计对局记录与回放) |
-| 换设备或换外观 | [个人数据备份](#个人数据备份与域名迁移) · [联动干员与皮肤](#联动干员皮肤与组队海报) · [手机与个性化](#手机适配与个性化) |
-| 自己开服 | [主机控制台](#主机控制台) · [素材管理](#素材与加载管理) · [插件](#插件与测试工具) · [更新与恢复](#开服更新与恢复) |
+| Try a lineup before a match | [Battle training](#battle-training) · [Named loadout presets](#named-loadout-presets) · [Custom Squad](docs/FORK-FEATURES.md#自选编队每阶最多带两名) |
+| Play with teammates | [Pools and speed vote](#larger-alliances-and-groups) · [Room settings](#alliance-and-room-settings) · [Invite players](#online-players-status-and-invitations) · [Chat and pings](#notices-chat-and-battlefield-pings) |
+| Find cards, set up and review | [Wishlist and coverage heatmap](#shop-wishlist-and-coverage-heatmap) · [Statistics and replays](#in-match-statistics-records-and-replays) |
+| Change device or look | [Personal data backup](#personal-data-backup-and-domain-migration) · [Collaboration Operators and skins](#collaboration-operators-skins-and-team-posters) · [Phones and personalization](#phones-and-personalization) |
+| Host a server | [Host console](#host-console) · [Assets](#assets-and-loading) · [Plugins](#plugins-and-test-tools) · [Updates and recovery](#hosting-updates-and-recovery) |
 
-[特色图鉴](docs/FORK-FEATURES.md)按界面介绍操作和默认值。[仓库索引](#仓库索引)列出原项目与社区贡献。
+The [feature gallery](docs/FORK-FEATURES.md) (Chinese) shows each screen with its options. [Repositories](#repositories) lists the original project and community contributions.
 
-### 作战试算
+### Battle training
 
-**本库首发：把技能、装备、盟约和站位的比较放进可直接操作的真实训练场。** 所有玩家都能从大厅「干员调配」附近打开「作战试算」，无需创建房间或输入工作台密钥，自 `v0.3.3-extended.15` 提供。
+**A real training ground for comparing skills, equipment, Alliances and positions.** Every player can open Battle training near Operator Loadout in the lobby; no room or studio key is needed. Available since `v0.3.3-extended.15`.
 
-![作战试算的真实战场演练：能天使对木桩演练时的攻击范围与实时统计](docs/img/features/training-battlefield.webp)
+![A battle trial on a real battlefield: Exusiai's range and live statistics against a dummy](docs/img/features/training-battlefield.webp)
 
-- **单干员木桩与阵容模拟**：选择干员即可自动落位测试，也可在局内棋盘上摆阵、转向、切技能、晋升精锐和拖装备；支持本服启用的六个内置版本、普通波次及一至两个阵地的领袖战。
-- **同条件 A/B 比较**：复制方案后修改技能、模组、装备、盟约层数或站位，比较总伤、DPS、治疗、承伤、漏怪和用时；可快速计算，桌面也可开启同步双屏观看演练。
-- **可展开的图形战报**：伤害类型分段条、头像贡献排行、有效治疗/HPS、单位明细与 A/B 时间曲线帮助看清收益；演练支持暂停、倍速、重播和进度定位。
-- **回放推演与战斗事件**支持把单阵地普通战斗带到试算，保留原局 A 并调整 B。可从漏怪、干员退场、技能开关等事件向前回看两秒，也可以添加个人标记。
-- **批量试算与覆盖热力图**支持用相同的 1–100 组种子比较 A/B 的达标率、漏怪分布和伤害波动，点开典型样本复看。备战可查看理论覆盖，演练后可看实际伤害落在哪些格子。
-- **方案独立保存**：从个人调配读取副本，训练草稿与命名方案单独保存在浏览器，可导入 / 导出；手机提供单战场与详情 / 统计面板，缺素材时沿用二维或头像战场。
+- **Single-Operator dummy and lineup simulation**: choosing an Operator places it for testing. You can also set up a board, turn units, change skills, promote to Elite and drag equipment. Supports the six built-in versions enabled on the server, normal waves and Leader battles with one or two battlefields.
+- **A/B comparison under equal conditions**: copy a setup, change skills, modules, equipment, Alliance stacks or positions, then compare total damage, DPS, healing, damage taken, leaks and time. Use quick calculation, or a synchronized split view on desktop.
+- **Expandable battle report**: damage-type bars, contribution ranking with portraits, effective healing/HPS, unit details and A/B curves over time. Playback can be paused, sped up, replayed and scrubbed.
+- **Replay re-simulation and battle events**: take a normal single-battlefield battle into a trial, keep the original as A and adjust B. Jump back two seconds before events such as leaks, Operator defeats and skill activations, or add your own marks.
+- **Batch trials and coverage heatmap**: compare A and B with the same 1–100 seeds for success rate, leaks and damage spread, and open typical samples. See theoretical coverage during preparation and where damage actually landed afterwards.
+- **Separate setups**: trials read a copy of your personal loadout. Drafts and named setups are stored in the browser and can be imported and exported. Phones get a single battlefield with detail and statistics panels; without assets a 2D or portrait battlefield is used.
 
-![训练场按相同种子比较两组方案，查看达标率与典型样本](docs/img/features/training-batch.webp)
+![Training ground comparing two setups with the same seeds](docs/img/features/training-batch.webp)
 
-试算不修改个人调配或正式对局，也不计入战绩。伤害按实际扣血统计，召唤物归所属干员；平均 DPS 包含初动与空转。入口、三步操作与支持范围见[特色图鉴](docs/FORK-FEATURES.md#作战试算)，完整说明见[作战试算](docs/TRAINING.md)。
+Trials do not change your loadout or real matches and do not count toward your record. Damage is HP actually removed, and summons count for their Operator. Average DPS includes the opening animation and idle time. See [Battle training](docs/TRAINING.md) (Chinese).
 
-### 命名调配预设
+### Named loadout presets
 
-干员调配页可将当前方案命名保存，并通过顶栏选择器切换，最多保留20个预设。支持重命名、另存为和删除；
-手动修改不会自动覆盖预设，切换前可选择保存修改、直接切换或取消。宽屏入口在顶栏，小屏独立成行。
-预设跨玩法版本共用，默认保存技能、模组、潜能、练度和皮肤，可选随机皮肤策略、锁定名单及指定版本的自选编队。
-空编队会明确标注；应用只替换勾选部分，未勾选内容保持不变，自选编队仍受局外限制。
-预设仅保存在当前浏览器与站点，可随个人数据恢复码备份和迁移；可选择保存干员持有状态，不包含棋盘站位或局内装备。
-保存时可选择全部已保存配置，也可按本服开放的玩法版本限定干员范围。只有六个版本全部开放且名单加载完整时，才能选择「版本独有干员」。同时勾选多个版本时，分别取各版本独有的干员，再合并名单。
-名单在保存时固定，应用时保留名单外的配置。自选专用干员可用全部配置保存，自选编队的版本单独选择。
-同样的版本全部／独有分类也可在调配筛选、导出及导入中使用。筛选只作用于当前页面；导入会预览格式、来源范围和可选字段，
-可继续缩小范围并取消不想导入的内容。含范围或候补时使用对应的新版本库格式，旧页面可能拒绝；上游兼容导出不携带本库扩展，候选仅保留原位置的前两名，导出前会说明限制。
+On the Loadout page you can name and save the current setup and switch with the selector in the top bar, up to 20 presets. Presets can be renamed, saved as new and deleted. Changes never overwrite a preset by themselves; before switching you can save them, switch anyway or cancel.
 
-本页截图拍摄于 2026-12-12，使用本机隔离实例和演示数据。手机图采用横屏视口，局部截图保留相关控件。拍摄场景、示例数据和素材权利见[截图说明](docs/img/features/README.md)。
+Presets are shared between game versions. They save skills, modules, Potential, level and skins by default, with optional random-skin rules, locked lists and the Custom Squad of a chosen version. Empty squads are labeled. Applying a preset replaces only the ticked parts. Presets live in this browser and site only and can be moved with the personal data recovery code. Ownership can be saved too; board positions and match equipment are not included.
 
-### 多人扩容与分组联机
+When saving, choose everything or limit the Operators to game versions open on this server. "Exclusive to a version" is only available when all six versions are open and their lists are loaded; with several versions ticked, the exclusive Operators of each are combined. The list is fixed when you save, and settings outside it are kept when you apply it. The same "all / exclusive" filters work for browsing, exporting and importing. Import previews the format, source range and optional fields, and lets you narrow the range or leave fields out. Files with ranges or substitutes use this project's newer format, which old pages may refuse. Upstream-compatible exports leave out this project's additions and keep only the first two candidates in place; the limits are explained before exporting.
 
-**解除原有四人联机上限，当前最多二十人。** 创建同盟后，房主可在等待室底部齿轮的「同盟设置 → 人数上限」中选择 **4 / 8 / 10 / 16 / 20 人**，默认仍为四人；开局后人数上限固定，空位可添加 AI 队友。
+The screenshots here were taken on 2026-12-12 on an isolated local instance with demo data; see the [screenshot notes](docs/img/features/README.md).
 
-![同盟设置中的人数上限：可将默认四人房间扩展到二十人](docs/img/features/expanded-coop-capacity.webp)
+### Larger alliances and groups
 
-开局实际参战人数决定分组，包含 AI、不含空位和观战者。六人起默认按席位自动分池，二十人分成 **A–E 五组，每组四人**。各组干员与装备库存独立，策略和机变按组并行、组内依次选择，每组机变各有六个选项。退出或淘汰后不会重新分组。
+**The four-player limit is lifted to twenty.** After creating an alliance, the host can choose **4 / 8 / 10 / 16 / 20 players** in Alliance Settings (the gear at the bottom of the waiting room). The default is four. The limit is fixed once the match starts, and AI can fill empty seats.
 
-![二十人策略轮选，A–E 五组分别选择开局策略](docs/img/features/expanded-coop-groups.webp)
+![Player limit in the alliance settings](docs/img/features/expanded-coop-capacity.webp)
 
-联防每场仍最多两名助手，可按固定组数继续后续轮次，最多五轮；首领战仍按两人分场，不扩大棋盘。局内和结算统计支持本组 / 全部玩家筛选，二十席使用固定玩家色；主机监控墙按每页四席切换。
+Groups depend on the number of participants at the start, including AI but not empty seats or spectators. From six players on, pools are split by seat by default; twenty players make **five groups A–E of four**. Each group has its own Operator and equipment stock. Strategy and Improv drafts run in parallel between groups and in order within a group, with six Improv choices per group. Groups do not change after someone leaves or is eliminated.
 
-感谢 **LongQianChen** 提供多人扩容方案、**SiderLock** 完成早期版本适配。房主还可在「同盟设置 → 便利设置」中手动交换不同卡池的成员，或开启下场战斗生效的全票加速。结算时可以给真人队友点赞。三项功能的参考来源见[联机功能致谢](NOTICE.md#同盟分池结算互赞与投票加速)，详细规则见[扩展联机说明](docs/EXPANDED-COOP.md)。
+![Strategy draft with twenty players in groups A–E](docs/img/features/expanded-coop-groups.webp)
 
-两项房规默认关闭，开启后无法公开搜寻队友。手动分组需要至少六个已入座席位（含 AI），关闭独立卡池后点选或拖动两名不同池的成员进行交换。增减席位会恢复自动分组。
+Each Unite battle still has at most two helpers, with up to five rounds for a fixed number of groups. Leader battles remain two players per battlefield. Statistics can be filtered by group or all players, twenty seats have fixed colors, and the host's monitor wall pages by four seats.
 
-![二十人同盟开局前，房主在便利设置中交换不同池的成员](docs/img/features/manual-pools.webp)
+Thanks to **LongQianChen** for the larger-alliance design and **SiderLock** for adapting it to an earlier version. In the convenience settings the host can also swap members between pools by hand, or allow a unanimous vote to speed up the next battle. After a match you can like real teammates. See the [credits](NOTICE.md#同盟分池结算互赞与投票加速) and the [rules](docs/EXPANDED-COOP.md) (Chinese).
 
-加速需在线且存活的真人全票同意，从下一场普通战斗开始生效，随后联防也按两倍速度进行。战斗中撤票不影响当前场次，最终攻势和隐秘核心保持原速。
+Both house rules are off by default, and a room using them cannot search publicly for teammates. Manual groups need at least six occupied seats (AI included): turn off independent pools, then click or drag two members of different pools to swap them. Adding or removing seats returns to automatic groups.
 
-![多人战斗的加速投票按钮与同意人数](docs/img/features/speed-vote.webp)
+![Swapping members of different pools before a twenty-player match](docs/img/features/manual-pools.webp)
 
-战报默认定位到自己所在页，点赞不改变结算收益。断线重连保留已赞状态，开始新局后清空。
+Speeding up needs the agreement of every connected, surviving real player. It starts with the next normal battle, and the following Unite also runs at double speed. Withdrawing a vote during a battle does not affect that battle. Final Assault and Hidden Core keep normal speed.
 
-![四席同盟战报，其他真人队友的卡片下方可点赞](docs/img/features/settlement-likes.webp)
+![Speed vote button and number of votes](docs/img/features/speed-vote.webp)
 
-### 同盟与房间设置
+The battle report opens on your own page. Likes do not change rewards; they survive a reconnect and are cleared when a new match starts.
 
-在等待室点击底部齿轮打开「同盟设置」。房主可在开局前设置私密房间、同盟人数上限、AI 队友最后选择，以及在主机允许时设置观战者接替 AI 或联防叠层；独立模拟中不适用的同盟选项不会生效。
+![Four-seat battle report with like buttons for real teammates](docs/img/features/settlement-likes.webp)
 
-![同盟设置的便利规则与房间选项](docs/img/features/room-settings.webp)
+### Alliance and room settings
 
-「便利设置」包括允许整备区装备、第一期独立模拟不限时、休整期调整技能与模组、卸下装备和变形同构体增强规则。新房间默认开启前三项、关闭后两项；插件声明的相应规则优先。设置仅影响当前房间，开局后不可更改；修改便利设置后其他真人玩家需要重新准备。
+Click the gear at the bottom of the waiting room for Alliance Settings. Before the match, the host can set a private room, the player limit, AI teammates choosing last and, if the server host allows it, spectators replacing AI or Unite stacking. Alliance options that do not apply have no effect in Solo Simulation.
 
-房间还可自定义敌人血量倍率，范围 **0.1–100 倍**、默认 **1 倍**。普通敌人的血量在原有难度及回合倍率基础上再乘此值，领袖共享血池也乘此值。例如原倍率为 1.728、房间设为 2 倍时，普通敌人的最终倍率为 3.456。非 1 倍房间不参与公开匹配；玩家本机对局记录标记为非官方，默认不计入统计总览和成就统计。修改倍率同样会使其他真人玩家重新准备。控制台跨局汇总默认只包含规则已确认的本项目默认对局，可切换到自定义、未知或全部记录；旧记录缺少规则信息时标为未知。回放页面仍不单独显示房间倍率。
+![Convenience rules and room options](docs/img/features/room-settings.webp)
 
-同盟房主还可开启默认关闭的「独立卡池」：每名玩家和 AI 分别持有完整的同盟干员与装备库存，互不占用；自选编队仍使用个人库存。策略和机变轮选及联防分组保持原规则，已显示的卡仍遵循原有超额购买规则。此选项为非官方玩法，房间不参加公开匹配，对局默认不计入本机官方统计与成就；改变设置后其他真人玩家须重新准备。
+The convenience settings are: equipment on the Bench, no time limit in Season 1 Solo Simulation, changing skills and modules during the Rest Phase, taking equipment off, and the Shapeshifter enhancement. In new rooms the first three are on and the last two off; rules declared by a plugin come first. Settings affect only this room and cannot change after the start. Changing them makes the other real players ready up again.
 
-房主可为每个 AI 席位预设开局策略，保留「自动选择」时沿用原 AI 行为；轮到 AI 时若策略已被队友选走则自动改选并提示房主。等待室还可开启默认关闭的「队友救援」：联防结束后，参与联防且本轮无漏怪的在线真人可在 15 秒内支付 10 生命，把本轮待淘汰队友救回 1 生命；救援者至少有 11 生命，每位目标每局最多获救一次，AI 不自动救援。此规则为非官方，不参与公开匹配和默认官方统计。
+The room can also multiply enemy HP by **0.1–100** (default **1**). For normal enemies this multiplies the existing difficulty and round multipliers, and it also applies to a Leader's shared life pool. For example, 1.728 with a room value of 2 gives 3.456. Rooms with a value other than 1 are not in public matchmaking, and their matches are marked unofficial and left out of overall statistics and achievements by default. The console's all-match summary counts only confirmed default matches by default and can show custom, unknown or all records; old records without rule information are unknown. The replay page does not show the room multiplier separately.
 
-观战席默认两名。服主可用 `SP_MAX_SPECTATORS` 设置默认上限。房主有权限时可在开局前将上限调为 2–20，且不能少于已入场的观战人数。
+The host can also turn on independent pools (off by default): every player and AI has a complete stock of alliance Operators and equipment. Custom Squads still use personal stock. Drafts and Unite groups follow the usual rules, and cards already shown can still be over-bought as before. This is an unofficial rule: the room leaves public matchmaking and the match does not count toward local official statistics or achievements by default.
 
-### 在线玩家、状态与房间邀请
+The host can preset each AI seat's opening Strategy, or leave it on automatic. If a teammate has already taken it, the AI chooses another and the host is told. Teammate Rescue (off by default) lets a connected real player who took part in Unite and leaked nothing that round pay 10 LP within 15 seconds to save a teammate about to be eliminated, with 1 LP. The rescuer needs at least 11 LP, each teammate can be saved once per match, and AI does not rescue. This is also unofficial.
 
-点击大厅右上角「名博士在线」查看**当前服务器**的可见在线玩家，可搜索姓名并查看大厅、房间或对局状态。你可以选择在线、暂离、忙碌或隐身，选择在当前浏览器记忆；隐身玩家不进入在线名单及可见人数，也不能发送或接收邀请。
+There are two spectator seats by default. The server default can be set with `SP_MAX_SPECTATORS`; a permitted host can set 2–20 before the match, but not fewer than the spectators already present.
 
-建房后从等待室「邀请玩家」选择本服空闲玩家，对方主动确认后才加入。邀请不会绕过房间容量、阶段或隐私检查，60 秒后失效；也可继续分享 **4 位字母 / 数字同盟密钥**或房间链接，无需注册线上账号。
+### Online players, status and invitations
 
-![本服在线玩家与状态：搜索名单并从等待室发起邀请](docs/img/features/online-players.webp)
+Click the online count at the top right of the lobby to see the visible players of **this server**, search names and see whether they are in the lobby, a room or a match. You can be online, away, busy or invisible, and the choice is remembered in this browser. Invisible players are not listed or counted and cannot send or receive invitations.
 
-服主可分别控制在线名单、邀请、状态选择、隐身选择、可见人数和「仅房主邀请」。隐身影响发现与邀请，共同房间中的实际席位仍然可见。
+After creating a room, use Invite Players in the waiting room; the other player joins only after accepting. Invitations respect capacity, phase and privacy, and expire after 60 seconds. You can also share the **4-character alliance key** or the room link. No online account is needed.
 
-等待室还可预选核心盟约，向队友说明组队方向。预选只用于沟通。
+![Online players and their status](docs/img/features/online-players.webp)
 
-### 主机控制台
+The server host can separately control the list, invitations, status, invisibility, the visible count and "only the host can invite". Invisible affects discovery and invitations; seats in a shared room stay visible. In the waiting room you can also pre-pick a core Alliance to tell teammates your plan; it is only for communication.
 
-控制台默认仅限本机访问，地址为 `http://127.0.0.1:3100`，实际端口见启动日志的 `Console:` 行。需要从其他设备管理时，请先阅读[登录与非本机访问](docs/DEPLOY.md#主机控制台登录与非本机访问)。
+### Host console
 
-顶部显示在线人数、房间、对局、CPU 与内存；房间分为「操作 / 数据」，玩家调整收进展开区，对局记录支持搜索与每页 20 条分页。
+By default the console works only on the hosting computer, at `http://127.0.0.1:3100`; the actual port is on the `Console:` line of the start log. To manage from another device, read [login and remote access](docs/DEPLOY.md#主机控制台登录与非本机访问) first.
 
-![桌面主机控制台：房间概览与分组玩家操作](docs/img/features/host-console.webp)
+The top shows players online, rooms, matches, CPU and memory. Rooms have Actions and Data tabs, player changes are in expandable sections, and match records can be searched, 20 per page.
 
-| 功能 | 说明 |
+![Host console with room overview and player actions](docs/img/features/host-console.webp)
+
+| Feature | What it does |
 | --- | --- |
-| 房间与玩家 | 结束休整期、暂停 / 继续独立模拟、结束对局、关闭房间；修改 LP、金币、商店等级、免费刷新和托管状态 |
-| 阵容与发放 | 发放干员、道具、自选技能和模组，编辑棋盘、精锐与装备，管理效果、悬赏和机变卡；不可叠层盟约省略层数编辑 |
-| 实时查看与代操作 | 复用游戏界面，约每 500 ms 同步；默认只读，主动开启代操作后按普通规则购买、布阵、装备和准备 |
-| 回档与敌人日程 | 回到任一回合休整期开始，恢复随机数、统计与首领搭档；可展开查看和指定敌人组合 |
-| 监控与服务 | 四席只读监控墙、资源与 RTT 面板、战场执行和接管状态；房间规则、等待室阻塞原因及按组库存；全站公告、重启与关闭服务集中到「服务器」 |
-| 事件记录 | 按房间查看连接、异常、接管及主机操作，关键数值显示修改前后；本机保留最近 2000 条，可在「数据清理」中删除 |
+| Rooms and players | End the Rest Phase, pause / resume Solo Simulation, end a match, close a room; change LP, Funds, Shop level, free refreshes and autopilot |
+| Lineups and grants | Grant Operators, items, Custom Pick skills and modules; edit the board, Elites and equipment; manage effects, bounties and Improv cards |
+| Watch live and take control | Uses the game interface, synced about every 500 ms. Read-only by default; with control on you buy, place, equip and ready up under the normal rules |
+| Roll back and enemy schedule | Return to the start of any round's Rest Phase, restoring random numbers, statistics and Leader partners; view and choose enemy lineups |
+| Monitoring and service | A four-seat read-only monitor wall, resources and RTT, battlefield status and takeovers; room rules, what blocks a start, and stock by group; server-wide notices, restart and shutdown |
+| Event log | Connections, errors, takeovers and host actions by room, with values before and after. Keeps the latest 2000 on this computer |
 
-除代操作外，主机修改直接生效、不扣金币，使用前请与同局玩家约定。共享库存超额发放需要确认，手牌和整备区容量仍受限制。代操作不接管玩家身份或结算；AI、已退出或淘汰玩家只可查看。接口与权限见[控制台开发说明](docs/LOCAL-DEV.md#5-主机控制台adminjs)。
+Except when taking control, host changes apply directly and cost no Funds, so agree on them with the other players. Granting more than the shared stock needs confirmation, and the Hand and Bench limits still apply. Taking control does not take over a player's identity or results; AI and players who left or were eliminated can only be viewed.
 
-### 公告、聊天与战场标点
+### Notices, chat and battlefield pings
 
-全站公告支持**最多 30 份草稿**，可保存、载入、另存、覆盖和删除；提供维护、更新、房间规则和临时故障四种模板，以及安全的 Markdown 实时预览。保存草稿或使用模板不会向玩家发布，仍需主动点击发布。已发布公告默认在重启后保留，沿用原定时与截止时间，过期或已撤下内容不恢复；服主可关闭保留。
+Server-wide notices support **up to 30 drafts** that can be saved, loaded, copied, overwritten and deleted, four templates (maintenance, update, room rules, temporary problem) and a safe live Markdown preview. Saving a draft or using a template publishes nothing. Published notices survive a restart by default with their original times; expired or removed ones do not return. The host can turn this off.
 
-![本机公告管理，演示组队通知的编辑和预览](docs/img/features/announcement-drafts.webp)
+![Notice management with a draft and preview](docs/img/features/announcement-drafts.webp)
 
-等待室与对局共用可拖动、可固定的聊天浮窗。在对局左下角点「交流」打开浮窗，用顶部按钮切换聊天记录和表情。两页都能输入文字，每条最多 200 字。保留最近 50 条消息，支持重连历史、未读提醒和草稿，观战席只读。点图钉固定后，点棋盘或发送表情仍会保留浮窗。
+Waiting room and match share a chat window that can be moved and pinned. In a match, click the communication button at the bottom left and switch between the chat log and emotes at the top. Both pages take text, up to 200 characters per message. The latest 50 messages are kept, with history after a reconnect, unread notices and drafts; spectators can only read. When pinned, the window stays open while you click the board or send emotes.
 
-控制台「聊天管理」可**向当前房间发送主机消息**，并清空聊天、禁言 / 解禁、踢出玩家或观战者；全站公告在「服务器」中单独管理。设置中的屏蔽词按普通文本、忽略大小写匹配，命中部分替换成 `***`，作用于之后发送的玩家和主机消息，保存后立即生效并跨重启保留。
+In the console's Chat Management you can **send a host message to the room**, clear the chat, mute / unmute, and kick players or spectators. Filtered words match plain text ignoring case, are replaced with `***`, apply to later player and host messages, and are kept after a restart.
 
-![桌面聊天管理：房间消息记录与主机发送框](docs/img/features/chat-management.webp)
+![Chat management: message log and host message box](docs/img/features/chat-management.webp)
 
-主机设置依次为 **对局设置 → 交流管理 → 记录与恢复 → 维护与扩展 → 数据清理**，每项独立保存，清理操作放在底部。可配置休整期时长、可选联防叠层、局内每回合统计、屏蔽词、回放录制、重启恢复和空闲自动更新，也可进入插件工作台。联防叠层默认关闭，开启后援助干员在联防中重新获得叠层额度。
+The host settings are **Match Settings → Communication → Records & Recovery → Maintenance & Extensions → Data Cleanup**, each saved separately. They cover the Rest Phase duration, optional Unite stacking, round statistics in matches, filtered words, replay recording, restart recovery and automatic updates when idle, plus the Plugin Studio. Unite stacking is off by default; when on, supporting Operators get a new stacking allowance in Unite.
 
-每个房间可独立选择联防叠层；服主需先开启「允许房主自行设置联防叠层」，默认关闭该权限。最终攻势与隐秘核心不因此获得叠层。
+Each room can choose Unite stacking itself if the server host allows it (not allowed by default). Final Assault and Hidden Core gain no stacks from it.
 
-![桌面主机设置：分组导航、对局选项与交流管理](docs/img/features/host-settings.webp)
+![Host settings with match options and communication](docs/img/features/host-settings.webp)
 
-战场标点有注意、进攻、危险、撤退、问号和爱心等类型，带发送者名字、落点动画与分类音效，2.5 秒后消失。选类型后点棋盘格，或**右键棋盘空地 / 干员**发送；观察同一战场的玩家与观战者都能看见。聊天和标点不进入战斗模拟、回档或回放。
+Battlefield pings include attention, attack, danger, retreat, question mark and heart, with the sender's name, an animation and a sound, and disappear after 2.5 seconds. Choose a type and click a tile, or **right-click an empty tile or an Operator**. Everyone watching the same battlefield sees them. Chat and pings do not enter battle simulation, rollbacks or replays.
 
-### 商店心愿单与覆盖热力图
+### Shop wishlist and coverage heatmap
 
-在「卡池与心愿单」、盟约成员、卡片详情或商店里给干员和装备加星。心愿单只保留在当前标签页的这场对局中。普通和画布商店都会标出目标，命中时显示短提示。仍有目标可买时，点击刷新或按快捷键都要确认。
+Star Operators and equipment in the pool window, Alliance members, card details or the shop. The wishlist lasts for this match in this browser tab. Both the normal and canvas shops mark your targets and show a short notice when one appears. If a target can still be bought, refreshing asks for confirmation.
 
-![卡池与心愿单显示同组库存和已关注的干员与装备](docs/img/features/wishlist.webp)
+![Pool and wishlist window](docs/img/features/wishlist.webp)
 
-心愿单、商店星标、命中提示和刷新保护默认开启，提示音默认关闭。只关闭商店星标仍会显示金框。局内「设置 → 战斗显示」还可开启默认关闭的「休整期覆盖热力图」，部署前检查攻击、治疗等范围。选项及搜索结果会随场景和主开关变化。
+The wishlist, shop stars, notices and refresh protection are on by default; the notice sound is off. Turning off only the shop stars still shows a gold frame. In Settings → Battle Display you can also turn on the Rest Phase coverage heatmap (off by default) to check attack and healing ranges before placing units.
 
-### 局内统计、对局记录与回放
+### In-match statistics, records and replays
 
-在「个人数据 → 统计数据 → 对局记录」打开玩家回放。自动保存默认开启，支持二十席。浏览器最多保存 50 局，单局 16 MiB、总计 64 MiB，达到限制时会清理较早的记录。重要回放请单独导出为文件，或用分享码交换。在「战斗事件」里筛选漏怪、退场和技能变化，点选事件回看或添加个人标记。支持的单阵地普通战斗可点「重新推演」进入试算。联防、共享血池和含自选槽的战斗暂不支持重新推演。
+Open player replays in Personal data → Statistics → Match history. Saving is on by default and supports twenty seats. The browser keeps at most 50 matches, 16 MiB each and 64 MiB in all, and removes older ones at the limit; export important ones as a file or share code. In Battle Events you can filter leaks, defeats and skill changes, jump to an event or add a mark. A supported normal battle on one battlefield can be opened in a trial with Re-simulate. Unite, shared life pools and battles with Custom Pick slots are not supported there yet.
 
-![本机回放的战斗事件列表、回放进度与重新推演入口](docs/img/features/battle-replay.webp)
+![Event list, progress and re-simulation of a local replay](docs/img/features/battle-replay.webp)
 
-局内「交流」图标后增加 **「每回合统计」**，玩家和观战者均可打开，在同一面板切换**回合曲线**与**每回合干员伤害排行**，复用控制台图表。曲线支持指标切换与数值表格，排行支持回合、玩家和前十 / 全部筛选。盟约曲线只列可叠层盟约。主机设置默认开启，可统一控制所有房间是否显示。
+**Round statistics**, next to the communication button, switches between **round curves** and an **Operator damage ranking per round** for players and spectators. Curves can change metric and show a table; the ranking filters by round, player and top ten / all. The Alliance curve lists only stackable Alliances. It is on by default and the host can turn it off for all rooms.
 
-![局内每回合统计：多位玩家的回合曲线](docs/img/features/round-chart.webp)
+![Round curves of several players](docs/img/features/round-chart.webp)
 
-![局内每回合统计：按回合与玩家查看干员伤害排行](docs/img/features/round-ranking.webp)
+![Operator damage ranking by round and player](docs/img/features/round-ranking.webp)
 
-原来的 **DPS / HPS「作战统计」默认开启**，可在玩家设置中单独关闭；已经保存的关闭偏好会保留。它与按已结算回合汇总的面板各自独立。
+The original **DPS / HPS battle statistics are on by default** and can be turned off in the player settings; a saved choice is kept. They are separate from the panel of settled rounds.
 
-控制台另提供 LP / 金币曲线、漏怪明细、收入 / 支出来源与次数、累计伤害排行，以及跨局胜率、干员和盟约使用汇总。汇总支持时间、模式、版本、难度与规则筛选；默认不混入自定义、主机干预或规则未知的对局，旧记录缺失字段不推算。结束后的对局和事件记录保存在 `logs/results/`；玩家浏览器里的「统计（本机）」独立保存，可导入 / 导出。
+The console also has LP / Funds curves, leak details, income and spending by source and count, damage totals, and win rate, Operator and Alliance usage over all matches, filtered by time, mode, version, difficulty and rules. Finished matches and events are saved in `logs/results/`. The player's own statistics are stored separately in the browser and can be imported and exported.
 
-主机控制台单独录制整局回放，默认保留最近 **50 局**，从「对局记录 → 回放」进入。可按回合查看阵容、敌人和结果，播放普通战斗与联防，支持暂停、重播和 1 / 2 / 4 / 8 倍速。第 14、15 回合可确认后尝试播放，但录制不含实时共享血池与全队生命同步，结果可能不同。玩法插件局暂不支持跨服务重启恢复；需要额外脚本授权的回放会明确拒绝启动。详见[实现与兼容边界](docs/LOCAL-DEV.md)。
+The host console records whole matches separately, keeping the latest **50**, under Match Records → Replay. View lineups, enemies and results by round and play normal and Unite battles with pause, replay and 1 / 2 / 4 / 8× speed. Rounds 14 and 15 can be tried after a confirmation, but the shared life pool and team LP are not recorded live, so the result may differ. Matches with gameplay plugins cannot be recovered across a restart yet; replays that need extra script permission refuse to start.
 
-![主机回放的阵地选择、时间轴和播放控制](docs/img/features/host-replay.webp)
+![Battlefield choice, timeline and controls of a host replay](docs/img/features/host-replay.webp)
 
-### 个人数据备份与域名迁移
+### Personal data backup and domain migration
 
-在**大厅 → 个人数据 → 导出 / 导入个人数据**生成恢复码，支持复制及保存为 `.spdata` 文件。备份包含本机账号资料、昵称头像、战绩成就、干员调配 / 持有 / 自选编队、皮肤与界面偏好、插件个人配置，以及自定义背景和音乐；不携带重连令牌、主机管理权限或缓存。
+Use **Lobby → Personal Data → Export / Import Personal Data** to create a recovery code, copy it or save it as a `.spdata` file. It contains your local profile, name and avatar, records and achievements, loadouts, ownership and Custom Squads, skin and interface preferences, personal plugin settings, and custom backgrounds and music. It does not contain reconnect tokens, host permissions or caches.
 
-导入时先校验恢复码并展示摘要，确认后才恢复：战绩按记录去重合并，同名配置按备份恢复，失败时回滚。旧域名仍可访问且支持迁移时，也可打开旧站窗口，由你确认目标并授权传输。
+Import checks the code and shows a summary before restoring. Records are merged without duplicates, settings of the same name follow the backup, and a failure is rolled back. If the old domain still works and supports migration, you can also open the old site's window, confirm the target and allow the transfer.
 
-![个人数据面板：恢复码文件、导入确认和旧域名迁移入口](docs/img/features/personal-data.webp)
+![Personal data panel](docs/img/features/personal-data.webp)
 
-**换域名不会自动带走浏览器数据。** 临时公网地址失效、浏览器数据被清理且没有事先备份时，无法从旧域名找回；恢复码包含个人数据，请妥善保管。临时域名或长时间未导出时会收到提醒，可延后或关闭，提醒记录不进入迁移包。
+**Changing domain does not move browser data by itself.** If a temporary address is gone or the browser data was cleared and you had no backup, it cannot be recovered. The recovery code contains personal data, so keep it safe. You are reminded on temporary domains or after a long time without an export; reminders can be postponed or turned off.
 
-### 联动干员、皮肤与组队海报
+### Collaboration Operators, skins and team posters
 
-六个赛季的自选池均增加灰烬、艾拉、麒麟R夜刀、玛露西尔、丰川祥子、结城理、焰狐龙梓兰这 **7 名联动干员**。可在「干员调配 → 自选编队」配置，或由控制台发放；部分专属视觉效果和外语文本尚未完成，见[联动实现说明](docs/LOCAL-DEV.md#8-联动干员进自选池)。
+The Custom Pick pool of all six seasons adds **7 collaboration Operators**: Ash, Ela, Kirin R Yato, Marcille, Sakiko Togawa, Makoto Yuki and Violet Mizutsune Orchid. Set them up in Operator Loadout → Custom Squad or grant them in the console. Some exclusive visuals are not finished; see the [notes](docs/LOCAL-DEV.md#8-联动干员进自选池) (Chinese).
 
-可选皮肤覆盖 **169 名干员、259 套皮肤**，支持手选、随机装备、随调配文件导入 / 导出，以及联机、重连与观战同步。只改变外观，不改变战斗数值。设置里可预加载画面或全部素材，查看进度并取消，详见[皮肤说明](docs/SKINS.md)。
+Optional skins cover **169 Operators and 259 skins**, with manual choice, random equipping, import / export with loadout files, and syncing in co-op, reconnects and spectating. They change only the look, not battle values. Settings can preload images or all assets, show progress and cancel. See the [skin notes](docs/SKINS.md) (Chinese). The numbers come from the current [skin catalog](data/skins.json); what you can use depends on the installed assets.
 
-以上数量来自当前 [外观目录](data/skins.json)，可用范围取决于本机安装的素材。当前版本支持已验证的动态原皮/时装、详情头像与已选外观一致、禁用及资金不足时动态置灰；等待室增加独立的姓名牌底图，详见[外观图鉴](docs/FORK-FEATURES.md#动态立绘皮肤与状态提示)。
+![Loadout with card view, skins and random equipping](docs/img/features/operator-skins.webp)
 
-![当前干员调配：卡片视图、皮肤立绘与随机装备](docs/img/features/operator-skins.webp)
+If a waiting-room illustration fails to load, other versions and placeholders are tried in turn, with a limited retry when the network returns. The team poster has a change button; search Operators and illustrations by name. The choice is saved on your device and synced to teammates, separate from battle skins; clear it to return to automatic.
 
-等待室立绘在资源加载失败时会依次尝试其他可用版本与占位图。恢复网络或重新聚焦后会有限重试。
+![Waiting room with team posters](docs/img/features/room-posters.webp)
 
-组队海报有常显的更换按钮，可按名称搜索当前目录中的干员和立绘，选择记在本机并同步给队友。海报独立于战斗皮肤，清空选择恢复自动分配。
+You can also set your own **4-character alliance key** (leave it empty for a random one). Disabled Operators are grouped by Alliance in the briefing, Strategy choice and match information.
 
-![当前同盟等待室：组队海报、更换立绘与邀请玩家](docs/img/features/room-posters.webp)
+### Phones and personalization
 
-另外支持自定义 **4 位字母 / 数字同盟密钥**，留空自动生成；禁用干员在开局简报、策略选择和局内信息中按盟约分组，包含图标、人数与头像，多盟约归属分别展示、总数去重。
+Phones use **landscape**. The waiting room, top HUD, statistics and bottom tools adapt to small screens. Chat and pings can be moved and remember their place; tapping, long presses and swipes work. Toolbars scroll sideways when space is short.
 
-### 手机适配与个性化
+![Lobby on a phone in landscape](docs/img/features/mobile-hub.webp)
 
-手机以**横屏**使用，等待室、顶部 HUD、统计面板和底部工具按小屏空间适配。聊天和战场标点可拖动并记住位置，触控操作兼容点按、长按和滑动；空间不足时工具区横向滚动，打开详情等面板时标点临时让位。
+In the lobby you can choose or upload a background, import local music, and set graphics quality, text size, a frame-rate limit and an FPS display. Personal choices are saved in this browser and move with a personal data backup. Lower the quality or frame rate to ease the load on a phone.
 
-![手机横屏大厅，右侧为个人数据等常用入口](docs/img/features/mobile-hub.webp)
+New users get the system pointer. In Settings → Controls you can turn on the skeleton-finger cursor with automatic size or 32–128 px. The host can set client defaults and permissions; locking a setting does not overwrite a player's own preference, which returns when it is unlocked.
 
-大厅可选择或上传背景、导入本地音乐，并设置画质、字号、帧率上限和实际 FPS 显示。调配、皮肤、背景与音乐等个人选择保存在当前浏览器，可通过个人数据备份迁移。手机横屏时可降低画质或帧率上限来减轻设备负担。
+### Assets and loading
 
-新用户默认使用系统指针。可在「设置 → 操作」开启骷髅手指光标，并选自动大小或 32–128 px。已保存的个人选择继续有效；触屏、高对比度或素材缺失时使用系统指针。服主可统一提供客户端默认值和修改权限，锁定不覆盖个人原始偏好，解锁后恢复。详见[鼠标设置](docs/CURSOR.md)。
+Settings and the resource window can preload **required images, optional audio and voice languages**, with pause / resume, retry, cache clearing and import / export of resource ZIPs. What is optional depends on the assets installed on the server. HTTPS / localhost use the browser's resource cache; plain HTTP on a local network can still warm up. Clearing affects only this cache, not your settings and records. You still need a connection to the game server to play.
 
-### 素材与加载管理
+### Plugins and test tools
 
-设置和资源入口可按**必需画面、可选音频与语音语言**预载，支持暂停 / 继续、失败重试、清理缓存及资源 ZIP 导入 / 导出。可选内容取决于服务器已安装的素材。
+The upstream **Plugin Studio, Forge import, graphical templates and trial runs** are available from the host settings; content is checked against this project's plugin format and permissions. Plugins and host APIs of community forks are not interchangeable. See the [plugin guide](docs/PLUGIN-GUIDE.md) and the [community plugin index](docs/COMMUNITY-PLUGINS.md) (Chinese).
 
-HTTPS / localhost 使用浏览器资源缓存，普通局域网 HTTP 保留预热能力；清理只影响本功能自己的缓存，不会顺带清除个人配置与战绩。游玩仍需连接游戏服务器。说明与限制见[素材文档](https://github.com/zhewang448/Stronghold-Protocol/blob/main/docs/ASSETS.md)。
+The console's **Developer Mode** gathers 6 simulation tools and 30 scenes that reuse the current local session. Test rooms must be turned on by the host and are off by default.
 
-### 插件与测试工具
+### Hosting, updates and recovery
 
-沿用上游的**插件工作台、Forge 导入、图形化模板与试跑能力**，从主机设置进入，按本库插件格式与权限校验安装内容。社区分支的插件和宿主 API 并不通用，不能仅凭文件名就认定可直接运行；入门见[插件指南](docs/PLUGIN-GUIDE.md)，来源和配套宿主见[社区插件索引](docs/COMMUNITY-PLUGINS.md)。
-
-本库控制台的**开发者模式**集中提供 6 个模拟工具与 30 个中文场景入口，新页面复用当前本机会话，无需手填游戏端口。测试房间需服主显式开启，默认关闭；这些工具用于本机调试与验证，不向普通玩家提供管理权限。实现和入口见[扩展开发笔记](docs/LOCAL-DEV.md#2026-10-18-控制台开发者模式)。
-
-### 开服、更新与恢复
-
-| 环节 | 现有能力与边界 |
+| Step | What it does |
 | --- | --- |
-| 一键开服 | Windows 提供局域网和公网入口。分享游戏地址即可，控制台使用独立端口 |
-| 对局重启恢复 | 原版局默认每个休整期保存快照；同版本与规则指纹一致时回到最近休整期开始，作战中重启需重打本回合 |
-| 签名增量更新 | 控制台比较增量链、精简包与可用素材分包的下载量，校验后一次安装；缺少分包时使用完整包 |
-| 空闲自动更新 | 需主动开启；等待活动对局结束，公告后再安装，新局会取消倒计时，不强制结束对局 |
-| 启动保护 | 普通 / 公网启动共用准备流程，核验实例身份，不强杀未知进程；计划重启保留隧道，异常重试有上限 |
-| 更新验证 | 检查下载、展开与备份空间；验证候选启动、前端资源及 WebSocket，再检查正式服务，复制完成不等于成功 |
-| 备份管理 | 控制台显示备份大小与状态，默认保留最近 2 个已验证恢复点，可设 1–20；保护关键备份，提供校验后的离线恢复工具 |
+| One-click hosting | Windows scripts for local network and public access. Share the game address; the console uses its own port |
+| Match recovery after a restart | Standard matches save a snapshot every Rest Phase. With the same version and rules they resume at the start of the latest Rest Phase; a restart during battle means replaying the round |
+| Signed incremental updates | The console compares the size of the incremental chain, Lite package and asset packs, verifies and installs once; it uses the full package if packs are missing |
+| Automatic updates when idle | Off until you turn it on. Waits for active matches to end and posts a notice first; a new match cancels the countdown |
+| Start protection | Normal and public starts share the same preparation, check the instance's identity and never kill unknown processes. Planned restarts keep the tunnel, and retries are limited |
+| Update verification | Checks download, extraction and backup space, a trial start, front-end files and WebSocket, then the real service |
+| Backups | The console shows size and status. Keeps the latest 2 verified restore points by default (1–20) |
 
-![控制台版本更新和备份保留设置](docs/img/features/update-backups.webp)
+![Version updates and backup settings](docs/img/features/update-backups.webp)
 
-对局恢复、程序更新备份与玩家个人数据备份是三种不同用途：**跨版本升级不保证续局，程序恢复点也不是整机或用户数据快照。** 只读更新验证失败可以恢复原程序；正式服务启动失败可能已写入运行期数据，因此会给出停服后的恢复说明。完整流程见[部署说明](docs/DEPLOY.md#本库控制台的增量链与素材分包)与[开服脚本](scripts/README.md)。
+Match recovery, program update backups and players' personal data backups are three different things. **Upgrading to another version does not guarantee that matches continue, and a program restore point is not a snapshot of the whole computer or of user data.** See the [deployment guide](docs/DEPLOY.md#本库控制台的增量链与素材分包) and [script notes](scripts/README.md) (Chinese).
 
-## 操作
+## Controls
 
-休整期招募、配装与部署，作战期自动迎敌；漏怪时顶栏用红字 + 「−N」标记待扣的目标生命值，结算时才显示扣除后的数值。点击干员按地上的方格定位。
+Recruit, equip and place units in the Rest Phase; battles run by themselves. When enemies leak, the top bar shows the pending loss in red with "−N", and the reduced LP appears when the round is settled. Click an Operator by the tile it stands on.
 
-| 操作 | 方法 |
+| Action | How |
 | --- | --- |
-| 购买 / 升级 / 机变选卡 | 点一次选中，再点一次确认 |
-| 部署 / 移动 | 将干员拖到棋盘格，方向轮盘选择朝向后松手 |
-| 调整朝向 | 拖回干员自己的格子，重新选择方向 |
-| 配装备 | 拖到干员所在格；每人 2 件，替换会销毁旧装备，已配发的装备锁定在干员身上 |
-| 查看详情 | 左键棋盘干员；右键卡牌 / 整备区干员，或长按查看 |
-| 常用快捷键 | `W` 悬停购买、`R` 刷新、`F` 冻结、`D` 升级、`Q` 撤退、`X` 出售、`Space` 准备就绪、`Esc` 取消 / 关闭；在设置中查看或修改 |
-| 暂停（独立模拟） | 作战中点「暂停」或按 `Space`；同盟模拟的作战不能暂停 |
-| 文字聊天 | 「文字聊天」展开；拖动按钮 / 标题可移动并记住位置；Enter 发送，Shift+Enter 换行，Esc 收起；观战席只读 |
-| 战场标点 | 左下角选标记后点棋盘格；右键棋盘空地或干员发送当前类型，Esc 或再次点选取消 |
-| 每回合统计 | 局内交流图标后的统计按钮，切换曲线 / 干员排行；主机默认开启 |
-| 本机统计 | 从标题画面、大厅或等待室进入「统计」 |
+| Buy / level up / choose Improv | Click once to select, click again to confirm |
+| Place / move | Drag an Operator to a tile, choose the facing on the wheel and release |
+| Change facing | Drag back onto the Operator's own tile and choose again |
+| Equip | Drag onto the Operator's tile; 2 items each. Replacing destroys the old item, and given equipment is locked to the Operator |
+| Details | Left-click an Operator on the board; right-click a card or an Operator on the Bench, or long-press |
+| Hotkeys | `W` buy hovered, `R` refresh, `F` freeze, `D` level up, `Q` retreat, `X` sell, `Space` ready, `Esc` cancel / close; view or change them in Settings |
+| Pause (Solo Simulation) | Pause button or `Space` during battle. Team battles cannot be paused |
+| Text chat | Open it from the chat button; drag the button or title to move it. Enter sends, Shift+Enter adds a line, Esc closes. Spectators can only read |
+| Pings | Choose a ping at the bottom left and click a tile, or right-click an empty tile or Operator to send the current type. Esc or a second click cancels |
+| Round statistics | The statistics button after the communication button |
+| Local statistics | Open Statistics from the title screen, lobby or waiting room |
 
-详细规则、观战、快捷键与玩法说明见[玩法指南](docs/PLAYING.md)。界面支持简体中文、English、日本語、한국어、繁體中文；在标题画面或设置中切换。
+Detailed rules, spectating and hotkeys are in the [player guide](docs/PLAYING.en.md). The interface supports 简体中文, English, 日本語, 한국어 and 繁體中文; switch on the title screen or in Settings.
 
-## 配置与数据保存
+## Configuration and stored data
 
-| 环境变量 | 默认值 | 作用 |
+| Environment variable | Default | Effect |
 | --- | --- | --- |
-| `PORT` | `3000` | 游戏端口 |
-| `HOST` | `::` | 游戏监听地址，支持 IPv4 / IPv6；仅本机使用可设为 `127.0.0.1` |
-| `SP_ADMIN_PORT` | 游戏端口 + 100 | 本机控制台端口 |
-| `SP_ADMIN` | `1` | 设为 `0` 关闭控制台（同时不保存对局记录和回放） |
-| `SP_ASSET_INDEX` | 开启 | 素材地址带内容哈希并长期缓存；设为 `0` 关闭，哈希缓存保存在 `.cache/asset-hashes.json` |
+| `PORT` | `3000` | Game port |
+| `HOST` | `::` | Listening address for IPv4 / IPv6; use `127.0.0.1` for this computer only |
+| `SP_ADMIN_PORT` | Game port + 100 | Console port |
+| `SP_ADMIN` | `1` | `0` turns the console off (match records and replays are then not saved) |
+| `SP_ADMIN_LANG` | English | `zh` serves the console in Chinese |
+| `SP_ASSET_INDEX` | On | Asset addresses carry content hashes and are cached for a long time; `0` turns it off. The hash cache is `.cache/asset-hashes.json` |
 
-例如在 PowerShell 中把游戏端口改为 `8080`：
+For example, to use port `8080` in PowerShell:
 
 ```powershell
 $env:PORT = '8080'
 npm start
 ```
 
-| 内容 | 保存位置 | 重启服务器后 |
+| Content | Stored in | After a server restart |
 | --- | --- | --- |
-| 等待室、最近 50 条聊天、实时控制台操作日志 | 服务器内存 | 清空 |
-| 进行中对局的休整期恢复快照（含重连身份） | `logs/recovery/` | 默认恢复；须同版本及规则指纹 |
-| 恢复与空闲自动更新开关 | `logs/recovery-settings.json`、`logs/auto-update.json` | 保留 |
-| 主机历史对局 | `logs/results/` | 保留 |
-| 整局回放（最近 50 局） | `logs/replays/` | 保留 |
-| 主机时长、联防叠层、每回合统计、社交策略、屏蔽词与回放录制设置 | `logs/admin-settings.json` | 保留 |
-| 公告草稿与有效公告保留设置 / 正文 | `logs/announcement-drafts.json`、`logs/announcement-state.json` | 草稿保留；正文按原时限与开关恢复 |
-| 更新备份、版本和保留策略 | `logs/update-backups/`、`logs/release-version.json`、`logs/update-backup-settings.json` | 保留；按安装顺序使用恢复点 |
-| 玩家身份、调配、皮肤偏好、本机统计、背景和音乐 | 玩家浏览器本地存储 | 服务器重启通常不受影响；换浏览器、换域名或清理站点数据前应导出备份 |
-| 下载的游戏与皮肤素材 | `public/assets/` 等本地资源目录 | 保留 |
+| Waiting rooms, latest 50 chat messages, live console action log | Server memory | Cleared |
+| Rest Phase recovery snapshots of active matches (with reconnect identities) | `logs/recovery/` | Restored by default; needs the same version and rules |
+| Recovery and idle auto-update switches | `logs/recovery-settings.json`, `logs/auto-update.json` | Kept |
+| Match history | `logs/results/` | Kept |
+| Whole-match replays (latest 50) | `logs/replays/` | Kept |
+| Host durations, Unite stacking, round statistics, social rules, filtered words, replay recording | `logs/admin-settings.json` | Kept |
+| Notice drafts, notice retention and text | `logs/announcement-drafts.json`, `logs/announcement-state.json` | Drafts kept; notices follow their times and the switch |
+| Update backups, version and retention | `logs/update-backups/`, `logs/release-version.json`, `logs/update-backup-settings.json` | Kept; use restore points in install order |
+| Player identity, loadouts, skin preferences, local statistics, background and music | The player's browser storage | Usually unaffected; export a backup before changing browser or domain or clearing site data |
+| Downloaded game and skin assets | `public/assets/` and other local folders | Kept |
 
+For data locations and privacy checks before sharing, see the [data notes](docs/PRIVACY.md); for more hosting options, the [deployment guide](docs/DEPLOY.md) (Chinese).
 
-数据位置与分享前的隐私检查见[本地数据说明](docs/PRIVACY.md)，更多部署选项见[部署说明](docs/DEPLOY.md)。
+## Documents and development
 
-## 文档与开发
+These documents are in Chinese unless noted.
 
-| 文档 | 内容 |
+| Document | Content |
 | --- | --- |
-| [扩展更新记录](docs/LOCAL-CHANGELOG.md) | 本库扩展、版本与验证记录 |
-| [CHANGELOG.md](CHANGELOG.md) | 上游基础版本更新记录 |
-| [扩展开发笔记](docs/LOCAL-DEV.md) | 控制台、回档、回放、联动干员等实现细节 |
-| [Stardust UI 迁移](docs/STARDUST-UI-MIGRATION.md) / [验收记录](docs/STARDUST-UI-ACCEPTANCE.md) | 损伤环、商店、小地图、等待室底图、预计叠层与四选二的默认值、来源和兼容 |
-| [本库特色与使用图鉴](docs/FORK-FEATURES.md) | 本库首发作战试算、开局四选二、动态外观与联机 / 主机能力的界面图片、入口及默认值 |
-| [作战试算](docs/TRAINING.md) | 真实训练场、木桩与阵容演练、A/B 对比、图形战报、方案保存和统计口径 |
-| [部署说明](docs/DEPLOY.md) | 开服、后台运行、跨网联机、更新与本地素材 |
-| [社区插件索引](docs/COMMUNITY-PLUGINS.md) | 插件库、宿主关系与兼容边界 |
-| [皮肤说明](docs/SKINS.md) | 安装、外观同步、随机装备与预加载 |
-| [开服脚本](scripts/README.md) | Windows 隧道、停服与后台运行 |
-| [架构](https://github.com/zhewang448/Stronghold-Protocol/blob/main/docs/ARCHITECTURE.md) / [设计](https://github.com/zhewang448/Stronghold-Protocol/blob/main/docs/DESIGN.md) | 代码入口、当前规则与接口约定（在线开发文档） |
-| [贡献指南](https://github.com/zhewang448/Stronghold-Protocol/blob/main/CONTRIBUTING.md) / [助手指引](https://github.com/zhewang448/Stronghold-Protocol/blob/main/AGENTS.md) | 环境准备、改动与验证要求（在线开发文档） |
+| [Player guide](docs/PLAYING.en.md) | Rules, controls and hotkeys (English) |
+| [Extension update log](docs/LOCAL-CHANGELOG.md) | This project's additions, versions and checks |
+| [CHANGELOG.md](CHANGELOG.md) | Upstream version history |
+| [Extension development notes](docs/LOCAL-DEV.md) | Console, rollback, replays, collaboration Operators |
+| [Stardust UI migration](docs/STARDUST-UI-MIGRATION.md) / [acceptance record](docs/STARDUST-UI-ACCEPTANCE.md) | Damage ring, shop, minimap and other interface parts |
+| [Feature gallery](docs/FORK-FEATURES.md) | Screens, entry points and defaults |
+| [Battle training](docs/TRAINING.md) | Training ground, A/B comparison, reports |
+| [Deployment guide](docs/DEPLOY.md) | Hosting, background service, playing over the internet, updates, local assets |
+| [Community plugin index](docs/COMMUNITY-PLUGINS.md) | Plugin sources and compatibility |
+| [Skin notes](docs/SKINS.md) | Installing, syncing, random equipping, preloading |
+| [Start scripts](scripts/README.md) | Windows tunnel, stopping, background service |
 
 ```powershell
-npm test             # 单元与集成测试
-npm run ci           # 测试、启动 smoke、lint、导入边界与类型检查
-npm run golden       # 第二期下半的战斗与整局黄金结果
+npm test             # unit and integration tests
+npm run ci           # tests, start smoke test, lint, import boundaries and type check
+npm run golden       # golden battle and match results of Season 2 Part 2
 ```
 
-先运行改动涉及的测试，再执行完整检查。涉及战斗或对局时，按 [CI 指南](docs/CI.md#本机跨版本与原生验证)逐版比较黄金结果。真实浏览器测试需要系统 Chrome / Edge 和对应的环境开关，配置见[贡献指南](https://github.com/zhewang448/Stronghold-Protocol/blob/main/CONTRIBUTING.md)。生成数据通过 `npm run build-data` 更新，不手工编辑 `data/*.json`；不将下载或提取的游戏素材提交到仓库。
+Run the tests for what you changed first, then the full check. Generated data is updated with `npm run build-data`; do not edit `data/*.json` by hand, and do not commit downloaded or extracted game assets.
 
-问题和功能建议请提交到[本库 Issues](https://github.com/zhewang448/Stronghold-Protocol/issues)，说明运行方式、扩展版本、复现步骤与相关日志。
+Report problems and ideas in [Issues](https://github.com/zhewang448/Stronghold-Protocol/issues) with how you run the game, the extended version, the steps to reproduce and any logs.
 
-## 仓库索引
+## Repositories
 
-感谢原项目及社区作者的开源贡献。本库采用或参考的实现与对应作者列在下表，具体提交、许可证及署名见 [NOTICE.md](NOTICE.md)。
+Thanks to the original project and community authors. Exact commits, licenses and credits are in [NOTICE.md](NOTICE.md).
 
-| 仓库 | 定位、采用内容与致谢 |
+| Repository | What was used |
 | --- | --- |
-| [本库 · Stronghold-Protocol](https://github.com/zhewang448/Stronghold-Protocol) | 主机管理与联机体验扩展；本 README、整合包与问题反馈对应此仓库 |
-| [原项目 · sganggs/Stronghold-Protocol](https://github.com/sganggs/Stronghold-Protocol) | 本库的玩法、确定性模拟、官方数据适配与插件体系基础；感谢 **sganggs 及上游贡献者**的原始实现与持续维护 |
-| [多人扩容方案 · LongQianChen/Stronghold-Protocol](https://github.com/LongQianChen/Stronghold-Protocol/tree/feat/IncreasePlayerCapacity) | 本库采用解除四人限制、固定分组卡池与并行轮选的核心方案，感谢 **LongQianChen** 的多人扩容实现 |
-| [多人扩容 0.3.1 适配 · SiderLock/Stronghold-Protocol](https://github.com/SiderLock/Stronghold-Protocol) | 本库迁移采用其 0.3.1 适配，感谢 **SiderLock** 的整合工作；具体提交及本库兼容调整见 [扩展联机说明](docs/EXPANDED-COOP.md#来源) |
-| [Stardust-minus/Stronghold-Protocol](https://github.com/Stardust-minus/Stronghold-Protocol) | 感谢 **Stardust-minus 及仓库贡献者**。手动分池的席位编辑、结算互赞与加速生效时机参考了[联机实现](NOTICE.md#同盟分池结算互赞与投票加速)。此前还参考或适配了独立卡池、AI 开局策略、持有预设、扩展观战、队友救援、动态立绘、新增自选干员和[部署吸附、损伤环、脚下血条、过载、商店人像、小地图、名片底图、预计叠层与四候选选二](docs/STARDUST-UI-MIGRATION.md)（UI 参考 `7f39464`，GPL-3.0-or-later） |
-| [Misyra/Stronghold-Protocol](https://github.com/Misyra/Stronghold-Protocol) | 感谢 **Misyra 及仓库贡献者**。本库参考了[手动卡池分组规则](https://github.com/Misyra/Stronghold-Protocol/blob/6431162ef7208b0935bf47b6e819688f19af37ac/shared/poolPlan.js)和[动态立绘性能控制方案](docs/DYNAMIC-ILLUSTRATIONS-IMPLEMENTATION.md) |
-| [YanhaoZhuang/Stronghold-actest](https://github.com/YanhaoZhuang/Stronghold-actest) | 感谢 **YanhaoZhuang 及仓库贡献者**。多人投票加速参考了[普通战斗全票同意的设计](https://github.com/YanhaoZhuang/Stronghold-actest/blob/4440d152db4667d7731488375d101471d25aeac7/docs/BATTLE-SPEED.md#L5-L17) |
-| [NeoPecos/Stronghold-Protocol](https://github.com/NeoPecos/Stronghold-Protocol) | 感谢 **NeoPecos 及仓库贡献者**提供的[公开房间目录、筛选和加入状态设计](docs/PUBLIC-ROOM-LOBBY.md) |
-| [DoingStone/Arknights-Mouse](https://github.com/DoingStone/Arknights-Mouse) | 感谢 **DoingStone 及仓库贡献者**。早期光标适配参考了该项目的资源格式与按压动作，见[第三方声明](THIRD-PARTY-NOTICES.md)。[当前光标](docs/CURSOR.md)沿用上游实现 |
-| [社区贡献 · DoraCat（@DuolaCCCCat）](https://github.com/DuolaCCCCat) | 感谢 **DoraCat（DuolaCCCCat）** 提出库存显示、皮肤特效、玩家头像与自定义立绘方案，提交相关 Issue、PR 及验收反馈；本库按现有房间、卡池与同步流程适配，具体来源见 [NOTICE.md](NOTICE.md) |
-| [原始社区 UI · isomerpoi/Stronghold-Protocol](https://github.com/isomerpoi/Stronghold-Protocol) | 本库大厅、同盟等待室、物资调配、对局 HUD 与结算界面的原始社区实现来源；感谢 **isomerpoi（雨千代chiyo）** 的界面设计与实现 |
-| [UI 后续适配参考 · xinhai-ai/Stronghold-Protocol](https://github.com/xinhai-ai/Stronghold-Protocol) | 本库交流布局、快捷键、资源展示、公告 Markdown 和手机界面的后续适配参考；感谢 **xinhai-ai 及参考站贡献者**的公开实现，移植范围见 [源码对照文档](docs/REFERENCE-UI-REVIEW.md) |
-| [参考站前端归档 · stronghold-ui-site-archive（私有）](https://github.com/zhewang448/stronghold-ui-site-archive) | 保存参考站公开前端快照、来源和哈希，供后续跟进 UI 变化；需仓库访问权限，更新方法见 [源码对照文档](docs/REFERENCE-UI-REVIEW.md#后续跟进与私有归档) |
-| [Stronghold-Protocol-Forge-Mods](https://github.com/XiaMo233M/Stronghold-Protocol-Forge-Mods) | Forge 工坊包与成品索引；配套下方 Forge 宿主使用 |
-| [Stronghold-Protocol-Forge](https://github.com/XiaMo233M/Stronghold-Protocol-Forge) | Forge-Mods 对应的游戏宿主与 MOD API |
-| [RyantArgnisan/Stronghold-Protocol](https://github.com/RyantArgnisan/Stronghold-Protocol) | 本库房间文字聊天的参考与改编来源，感谢 **RyantArgnisan** 的开源聊天实现；具体提交见 [NOTICE.md](NOTICE.md) |
-| [Stronghold-Protocol-Lele-Mods](https://github.com/llleeeqi/Stronghold-Protocol-Lele-Mods) | Lele 系列插件，需要其配套宿主适配 |
+| [This project · Stronghold-Protocol](https://github.com/zhewang448/Stronghold-Protocol) | Host tools and co-op extensions; this README, the packages and Issues belong here |
+| [Original project · sganggs/Stronghold-Protocol](https://github.com/sganggs/Stronghold-Protocol) | Gameplay, deterministic simulation, official data and the plugin system, by **sganggs and upstream contributors** |
+| [Larger alliances · LongQianChen](https://github.com/LongQianChen/Stronghold-Protocol/tree/feat/IncreasePlayerCapacity) | Lifting the four-player limit, fixed pool groups and parallel drafts |
+| [0.3.1 adaptation · SiderLock](https://github.com/SiderLock/Stronghold-Protocol) | The adaptation this project's migration is based on |
+| [Stardust-minus/Stronghold-Protocol](https://github.com/Stardust-minus/Stronghold-Protocol) | Manual pool seats, likes and speed-up timing; also independent pools, AI opening Strategies, ownership presets, more spectators, Teammate Rescue, animated illustrations, new Custom Pick Operators and many interface parts (UI reference `7f39464`, GPL-3.0-or-later) |
+| [Misyra/Stronghold-Protocol](https://github.com/Misyra/Stronghold-Protocol) | Manual pool group rules and performance control for animated illustrations |
+| [YanhaoZhuang/Stronghold-actest](https://github.com/YanhaoZhuang/Stronghold-actest) | Unanimous speed vote for normal battles |
+| [NeoPecos/Stronghold-Protocol](https://github.com/NeoPecos/Stronghold-Protocol) | Public room list, filters and join status |
+| [DoingStone/Arknights-Mouse](https://github.com/DoingStone/Arknights-Mouse) | Resource format and press motion of the early cursor; the [current cursor](docs/CURSOR.md) follows upstream |
+| [DoraCat (@DuolaCCCCat)](https://github.com/DuolaCCCCat) | Ideas, Issues, PRs and testing for stock display, skin effects, player avatars and custom illustrations |
+| [Original community UI · isomerpoi](https://github.com/isomerpoi/Stronghold-Protocol) | Lobby, waiting room, loadout, match HUD and results screens |
+| [Later UI adaptation · xinhai-ai](https://github.com/xinhai-ai/Stronghold-Protocol) | Reference for communication layout, hotkeys, resource display, notice Markdown and the phone interface |
+| [Reference site archive (private)](https://github.com/zhewang448/stronghold-ui-site-archive) | Snapshots of the reference site's public front end; needs repository access |
+| [Stronghold-Protocol-Forge-Mods](https://github.com/XiaMo233M/Stronghold-Protocol-Forge-Mods) | Forge workshop packages, for use with the Forge host below |
+| [Stronghold-Protocol-Forge](https://github.com/XiaMo233M/Stronghold-Protocol-Forge) | Game host and mod API for Forge-Mods |
+| [RyantArgnisan/Stronghold-Protocol](https://github.com/RyantArgnisan/Stronghold-Protocol) | Source of the room text chat |
+| [Stronghold-Protocol-Lele-Mods](https://github.com/llleeeqi/Stronghold-Protocol-Lele-Mods) | Lele plugins; need their own host |
 
-不同分支的插件格式和宿主 API 并不通用。**Forge-Mods 与 Lele 插件尚未验证可直接用于本库**；更多来源、安装前核对项和兼容边界见[社区插件索引](docs/COMMUNITY-PLUGINS.md)。本库设置页提供本机插件工作台入口。
+Plugin formats and host APIs of different forks are not interchangeable. **Forge-Mods and Lele plugins have not been verified to work here**; see the [community plugin index](docs/COMMUNITY-PLUGINS.md).
 
-## 来源与许可
+## Source and license
 
-本库在原项目基础上继续开发；原项目的介绍、版本记录及致谢见[原项目 README](https://github.com/sganggs/Stronghold-Protocol/blob/master/README.md)。文字聊天借鉴 RyantArgnisan/Stronghold-Protocol 的 GPL 实现，署名见 [NOTICE.md](NOTICE.md)；其他扩展的参考来源记录在相应开发文档中。
+This project builds on the original; for its introduction, history and credits see the [original README](https://github.com/sganggs/Stronghold-Protocol/blob/master/README.md). Text chat is adapted from the GPL implementation of RyantArgnisan/Stronghold-Protocol; credits are in [NOTICE.md](NOTICE.md).
 
-代码以 **GPL-3.0-or-later** 发布，见 [LICENSE](LICENSE)。游戏素材与数据不适用代码许可证；版权、Spine 组合分发附加许可和第三方组件说明见 [NOTICE.md](NOTICE.md) 与 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。本项目保持非商业使用，不接受广告、付费服务或其他变现功能。
+The code is released under **GPL-3.0-or-later**, see [LICENSE](LICENSE). Game assets and data are not covered by the code license; for copyright, the additional Spine terms and third-party components see [NOTICE.md](NOTICE.md) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The project is non-commercial and does not accept ads, paid services or other monetization.
